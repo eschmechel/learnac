@@ -1,0 +1,44 @@
+---
+title: Content policy
+---
+
+# Content policy
+
+## What learnac is for
+
+learnac teaches anti-cheat from the defender's side. Some lessons show how a cheat works, because you can't write a detector for something you've never seen. That's the only reason cheats show up here.
+
+## The sandbox rule
+
+Every lab runs against a target you own. Usually that's an open-source game or a graybox project built for the lab, sometimes an old build. You run it on your own machine or in a VM.
+
+No lab touches a live game or anyone else's computer. If a step only works against a real online game, it doesn't belong on learnac.
+
+## What learnac won't publish
+
+- Working cheats for games that are still maintained
+- Walkthroughs for evading a shipped anti-cheat
+- Cheat tools, or links to places that sell or host them
+- Firmware for the HID injector in the hardware lab. You get the detector and the recorded sessions instead.
+
+## How attacks are shown
+
+When a lab needs cheat behaviour to detect, the attacker side stays as small as possible and only works inside the lab target. Often it's a bot or a script that writes fake telemetry.
+
+Changes to an open-source game ship as patches against the upstream code, under that project's license.
+
+Lessons that use real match data, like the CS2CD dataset, follow the dataset's license. No lab asks you to single out a real player.
+
+## Found a real vulnerability
+
+If a lab leads you to a real bug in a shipping game or anti-cheat, report it to the vendor through their disclosure or bug bounty program. Don't post it on learnac or in an issue first.
+
+## Legal note
+
+Lessons are CC BY-SA 4.0 and the code is Apache-2.0. Course material under a non-commercial license gets linked, never copied in.
+
+learnac is for education. Reverse engineering a game can break its terms of service, and the law on it varies by country. Checking what applies to you is on you. None of this is legal advice.
+
+## Contributions
+
+Pull requests and issues follow the same rules, and anything that breaks them gets removed. Not sure whether an idea fits? Open an issue and ask before you build it.
