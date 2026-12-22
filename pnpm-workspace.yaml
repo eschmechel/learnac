@@ -1,3 +1,7 @@
 packages:
   - web
   - api
+# pnpm 11+ stops the install unless packages that run build scripts are listed.
+allowBuilds:
+  esbuild: true
+  workerd: true
