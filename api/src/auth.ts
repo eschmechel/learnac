@@ -1,18 +1,20 @@
 /**
  * GitHub OAuth for learnac (Unit 0).
  *
- * Learning mode: signatures, types and TODOs only. You write the bodies.
- *
  * Flow (GitHub "web application flow", with PKCE):
- *   pt 1  GET /api/auth/login     -> make state + PKCE verifier, stash them in a short-lived cookie, 302 to GitHub
- *   pt 2  GET /api/auth/callback  -> check state, swap code for a token, read /user, upsert into D1
- *   pt 3  sessions table, session cookie, GET /api/me, POST /api/auth/logout, login button on the site
+ *   1. GET /api/auth/login     -> make state + PKCE verifier, stash them in a short-lived cookie, 302 to GitHub
+ *   2. GET /api/auth/callback  -> check state, swap code for a token, read /user, upsert into D1, start a session
  *
  * Secrets (wrangler secret put ..., and api/.dev.vars locally):
  *   GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET
  * Vars:
  *   OAUTH_REDIRECT_URI  e.g. http://localhost:4321/api/auth/callback in dev
+ *
+ * https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps
  */
+
+import { base64url, buildCookie, getCookie, randomToken } from "./cookies";
+import { createSession } from "./session";
 
 export interface AuthEnv {
 	learnac: D1Database;
@@ -21,7 +23,7 @@ export interface AuthEnv {
 	OAUTH_REDIRECT_URI: string;
 }
 
-/** What pt 1 stores in the `oauth_tx` cookie and pt 2 reads back. */
+/** What handleLogin stores in the `oauth_tx` cookie and handleCallback reads back. */
 export interface OAuthTx {
 	state: string;
 	codeVerifier: string;
@@ -33,68 +35,121 @@ export interface GitHubUser {
 	login: string;
 }
 
-// ---------------------------------------------------------------- pt 1 (recap)
+const TX_COOKIE = "oauth_tx";
+const TX_PATH = "/api/auth";
+/** GitHub's code lasts 10 minutes, so the cookie doesn't need to outlive it. */
+const TX_TTL_SECONDS = 600;
+const CLEAR_TX = buildCookie(TX_COOKIE, "", TX_PATH, 0);
 
-/**
- * GET /api/auth/login
- * TODO(pt1): random state (crypto.getRandomValues), random code_verifier,
- *   code_challenge = base64url(SHA-256(verifier)) via crypto.subtle.digest.
- * TODO(pt1): Set-Cookie oauth_tx (HttpOnly; Secure; SameSite=Lax; Path=/api/auth; Max-Age=600).
- * TODO(pt1): 302 to https://github.com/login/oauth/authorize with
- *   client_id, redirect_uri, state, code_challenge, code_challenge_method=S256. No scope needed for /user.
- */
+/** GET /api/auth/login */
 export async function handleLogin(req: Request, env: AuthEnv): Promise<Response> {
-	throw new Error("TODO(pt1)");
+	const tx: OAuthTx = { state: randomToken(), codeVerifier: randomToken() };
+	// GitHub sees only this hash now. The verifier goes along with the code later, so a stolen code is useless alone.
+	const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(tx.codeVerifier));
+
+	const authorize = new URL("https://github.com/login/oauth/authorize");
+	authorize.search = new URLSearchParams({
+		client_id: env.GITHUB_CLIENT_ID,
+		redirect_uri: env.OAUTH_REDIRECT_URI,
+		state: tx.state,
+		code_challenge: base64url(new Uint8Array(digest)),
+		code_challenge_method: "S256",
+		// No scope: the public profile is all /user needs to return id and login.
+	}).toString();
+
+	return redirect(authorize, [buildCookie(TX_COOKIE, `${tx.state}.${tx.codeVerifier}`, TX_PATH, TX_TTL_SECONDS)]);
 }
 
-// ---------------------------------------------------------------- pt 2 (Wed 8 AM)
-
-/**
- * Read and parse the oauth_tx cookie set by handleLogin.
- * TODO(pt2): parse the Cookie header yourself (no deps). Return null if it's missing or malformed.
- */
+/** Read the oauth_tx cookie set by handleLogin. Null if it's missing or malformed. */
 export function readOAuthTx(req: Request): OAuthTx | null {
-	throw new Error("TODO(pt2)");
+	// "." never appears in base64url, so it's a safe separator.
+	const match = getCookie(req, TX_COOKIE)?.match(/^([\w-]{43})\.([\w-]{43})$/);
+	return match ? { state: match[1], codeVerifier: match[2] } : null;
 }
 
-/**
- * POST https://github.com/login/oauth/access_token
- * TODO(pt2): send client_id, client_secret, code, redirect_uri, code_verifier.
- * TODO(pt2): set `Accept: application/json`, or GitHub answers form-encoded.
- * TODO(pt2): GitHub can answer 200 with an `error` field. Treat that as a failure.
- * Returns the access token. Never log it.
- */
+/** Swap the one-time code for an access token. Never log the token. */
 export async function exchangeCode(code: string, codeVerifier: string, env: AuthEnv): Promise<string> {
-	throw new Error("TODO(pt2)");
+	const res = await fetch("https://github.com/login/oauth/access_token", {
+		method: "POST",
+		// Without this header GitHub answers form-encoded.
+		headers: { Accept: "application/json" },
+		body: new URLSearchParams({
+			client_id: env.GITHUB_CLIENT_ID,
+			client_secret: env.GITHUB_CLIENT_SECRET,
+			code,
+			redirect_uri: env.OAUTH_REDIRECT_URI,
+			code_verifier: codeVerifier,
+		}),
+	});
+	if (!res.ok) throw new Error(`GitHub token request failed: ${res.status}`);
+	// A bad code can come back as a 200 with an `error` field, so the status isn't enough.
+	const body = await res.json<{ access_token?: string; error?: string }>();
+	if (body.error || !body.access_token) throw new Error(`GitHub token request failed: ${body.error ?? "no token"}`);
+	return body.access_token;
 }
 
-/**
- * GET https://api.github.com/user
- * TODO(pt2): headers `Authorization: Bearer <token>`, `Accept: application/vnd.github+json`,
- *   and a `User-Agent` (GitHub rejects API calls without one, and Workers' fetch doesn't add it).
- */
+/** GET https://api.github.com/user */
 export async function fetchGitHubUser(token: string): Promise<GitHubUser> {
-	throw new Error("TODO(pt2)");
+	const res = await fetch("https://api.github.com/user", {
+		headers: {
+			Authorization: `Bearer ${token}`,
+			Accept: "application/vnd.github+json",
+			// GitHub rejects API calls without one, and Workers' fetch doesn't add it.
+			"User-Agent": "learnac.dev",
+		},
+	});
+	if (!res.ok) throw new Error(`GitHub user request failed: ${res.status}`);
+	const { id, login } = await res.json<Partial<GitHubUser>>();
+	if (typeof id !== "number" || typeof login !== "string") throw new Error("GitHub user response had no id or login");
+	return { id, login };
 }
 
-/**
- * Insert the user, or update the username if they renamed on GitHub.
- * TODO(pt2): one statement, INSERT ... ON CONFLICT(github_id) DO UPDATE SET username = excluded.username.
- *   Use prepare().bind(), never string concatenation.
- */
+/** Insert the user, or update the username if they renamed on GitHub. The numeric id never changes. */
 export async function upsertUser(db: D1Database, user: GitHubUser): Promise<void> {
-	throw new Error("TODO(pt2)");
+	await db
+		.prepare(
+			`INSERT INTO users (github_id, username) VALUES (?, ?)
+			 ON CONFLICT(github_id) DO UPDATE SET username = excluded.username`,
+		)
+		.bind(user.id, user.login)
+		.run();
 }
 
-/**
- * GET /api/auth/callback?code=...&state=...
- * TODO(pt2): 1. readOAuthTx; 400 if missing.
- * TODO(pt2): 2. compare `state` to tx.state; 400 on mismatch (that's the CSRF check).
- * TODO(pt2): 3. exchangeCode -> fetchGitHubUser -> upsertUser.
- * TODO(pt2): 4. clear oauth_tx (Max-Age=0).
- * TODO(pt3): create a session and set the session cookie here. For now, 302 to the site with no session.
- * Also handle `?error=access_denied` (the user clicked Cancel on GitHub).
- */
+/** GET /api/auth/callback?code=...&state=... */
 export async function handleCallback(req: Request, env: AuthEnv): Promise<Response> {
-	throw new Error("TODO(pt2)");
+	const params = new URL(req.url).searchParams;
+	// Built from the redirect URI because in `wrangler dev` req.url says learnac.dev, not localhost.
+	const home = new URL("/", env.OAUTH_REDIRECT_URI);
+
+	// The user pressed Cancel on GitHub.
+	if (params.get("error") === "access_denied") return redirect(home, [CLEAR_TX]);
+
+	// The CSRF check: only the browser that started this login holds the matching cookie.
+	const tx = readOAuthTx(req);
+	const code = params.get("code");
+	if (!tx || !code || params.get("state") !== tx.state) {
+		return failure(400, "This sign-in link is invalid or has expired. Please sign in again.");
+	}
+
+	let user: GitHubUser;
+	try {
+		user = await fetchGitHubUser(await exchangeCode(code, tx.codeVerifier, env));
+	} catch (err) {
+		console.error("GitHub sign-in failed:", err instanceof Error ? err.message : err);
+		return failure(502, "GitHub sign-in failed. Please try again.");
+	}
+
+	await upsertUser(env.learnac, user);
+	return redirect(home, [CLEAR_TX, await createSession(env.learnac, user.id)]);
+}
+
+function redirect(to: URL, cookies: string[]): Response {
+	const headers = new Headers({ Location: to.href, "Cache-Control": "no-store" });
+	// append, not set: each cookie needs its own Set-Cookie header.
+	for (const cookie of cookies) headers.append("Set-Cookie", cookie);
+	return new Response(null, { status: 302, headers });
+}
+
+function failure(status: number, message: string): Response {
+	return new Response(message, { status, headers: { "Set-Cookie": CLEAR_TX, "Cache-Control": "no-store" } });
 }

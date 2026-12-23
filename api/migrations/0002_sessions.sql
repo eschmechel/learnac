@@ -1,8 +1,12 @@
 -- Migration number: 0002 	 OAuth part 3: sessions
--- TODO(pt3): write this table yourself. Suggested shape:
---   id_hash     TEXT PRIMARY KEY   -- SHA-256 of the cookie value, hex. Never store the raw token.
---   user_github_id INTEGER NOT NULL REFERENCES users(github_id) ON DELETE CASCADE
---   created_at  TIMESTAMP DEFAULT (datetime('now')) NOT NULL
---   expires_at  TIMESTAMP NOT NULL
--- TODO(pt3): an index on user_github_id, so "log out everywhere" later is cheap.
--- Apply locally: pnpm --filter api exec wrangler d1 migrations apply learnac --local
+CREATE TABLE sessions (
+  -- SHA-256 of the cookie value, in hex. The raw token is never stored.
+  "id_hash" TEXT PRIMARY KEY NOT NULL,
+  "user_github_id" INTEGER REFERENCES users(github_id)
+      ON DELETE CASCADE NOT NULL,
+  "created_at" TIMESTAMP DEFAULT (datetime('now')) NOT NULL,
+  "expires_at" TIMESTAMP NOT NULL
+);
+
+-- Finds all of one user's sessions without scanning the table.
+CREATE INDEX sessions_user_github_id ON sessions (user_github_id);

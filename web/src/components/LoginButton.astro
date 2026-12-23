@@ -1,16 +1,39 @@
 ---
-// OAuth part 3: the login button.
-// Learning mode: markup skeleton and TODOs only.
-// Same path in dev and production. The dev proxy is in astro.config.mjs.
-const apiBase = "/api";
+// Sign-in link, or the username and a sign-out button. Same path in dev and production (dev proxy: astro.config.mjs).
 ---
 <div id="lac-auth">
-  <!-- TODO(pt3): shown when signed out -->
-  <a href={`${apiBase}/auth/login`}>Sign in with GitHub</a>
-  <!-- TODO(pt3): shown when signed in: username + a logout button that POSTs /api/auth/logout -->
+  <a href="/api/auth/login" data-signed-out>Sign in with GitHub</a>
+  <span data-signed-in hidden>
+    <span data-username></span>
+    <button type="button" data-logout>Sign out</button>
+  </span>
 </div>
 <script>
-  // TODO(pt3): fetch `${apiBase}/me` with credentials: "same-origin".
-  //   200 -> show the username and logout; 401 -> leave the sign-in link.
   // The site is static, so this runs in the browser after load. No server render needed.
+  const root = document.querySelector<HTMLElement>('#lac-auth');
+  const signedOut = root?.querySelector<HTMLElement>('[data-signed-out]');
+  const signedIn = root?.querySelector<HTMLElement>('[data-signed-in]');
+  const username = root?.querySelector<HTMLElement>('[data-username]');
+  const logout = root?.querySelector<HTMLButtonElement>('[data-logout]');
+
+  if (signedOut && signedIn && username && logout) {
+    const show = (name: string | null) => {
+      signedOut.hidden = name !== null;
+      signedIn.hidden = name === null;
+      username.textContent = name ?? '';
+    };
+
+    // Any failure here leaves the sign-in link up, which is what a signed-out visitor should see.
+    fetch('/api/me')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((me) => me && show(me.username))
+      .catch(() => {});
+
+    logout.addEventListener('click', async () => {
+      logout.disabled = true;
+      const res = await fetch('/api/auth/logout', { method: 'POST' }).catch(() => null);
+      if (res?.ok) show(null);
+      logout.disabled = false;
+    });
+  }
 </script>
