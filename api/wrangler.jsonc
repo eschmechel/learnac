@@ -11,6 +11,18 @@
 		"enabled": true
 	},
 	"upload_source_maps": true,
+	// The API lives on the site's own domain, so the browser treats it as same-origin.
+	"routes": [
+		{ "pattern": "learnac.dev/api/*", "zone_name": "learnac.dev" }
+	],
+	// Local dev overrides OAUTH_REDIRECT_URI in api/.dev.vars.
+	"vars": {
+		"OAUTH_REDIRECT_URI": "https://learnac.dev/api/auth/callback"
+	},
+	// Set with: pnpm --filter api exec wrangler secret put <NAME>
+	"secrets": {
+		"required": ["GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET"]
+	},
 	"d1_databases": [
 		{
 			"binding": "learnac",

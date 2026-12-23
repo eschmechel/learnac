@@ -1,0 +1,16 @@
+---
+// OAuth part 3: the login button.
+// Learning mode: markup skeleton and TODOs only.
+// Same path in dev and production. The dev proxy is in astro.config.mjs.
+const apiBase = "/api";
+---
+<div id="lac-auth">
+  <!-- TODO(pt3): shown when signed out -->
+  <a href={`${apiBase}/auth/login`}>Sign in with GitHub</a>
+  <!-- TODO(pt3): shown when signed in: username + a logout button that POSTs /api/auth/logout -->
+</div>
+<script>
+  // TODO(pt3): fetch `${apiBase}/me` with credentials: "same-origin".
+  //   200 -> show the username and logout; 401 -> leave the sign-in link.
+  // The site is static, so this runs in the browser after load. No server render needed.
+</script>
