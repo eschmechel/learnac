@@ -1,0 +1,108 @@
+---
+// The home page picture: a top-down map where only what the player can see is lit.
+// Players behind walls are dashed outlines, the ones a fair server wouldn't send.
+// It's drawn at build time, so the page ships plain SVG and no script.
+
+type Point = [number, number];
+
+const W = 640;
+const H = 560;
+const TILE = 40;
+const player: Point = [260, 330];
+
+// x, y, width, height
+const walls = [
+  [120, 120, 40, 160],
+  [160, 120, 120, 40],
+  [360, 80, 40, 160],
+  [400, 200, 120, 40],
+  [400, 360, 40, 120],
+  [80, 400, 120, 40],
+  [520, 320, 40, 120],
+];
+const others: Point[] = [[330, 190], [520, 280], [200, 200], [470, 140], [490, 440], [110, 490]];
+
+// Every wall edge as a pair of points, plus the edges of the map.
+const edges = [[0, 0, W, H], ...walls].flatMap(([x, y, w, h]): [Point, Point][] => {
+  const c: Point[] = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+  return c.map((p, i) => [p, c[(i + 1) % 4]]);
+});
+
+/** Distance along a ray from the player to the first edge it hits. */
+function cast(angle: number): number {
+  const [px, py] = player;
+  const dx = Math.cos(angle);
+  const dy = Math.sin(angle);
+  let nearest = Infinity;
+  for (const [[ax, ay], [bx, by]] of edges) {
+    const ex = bx - ax;
+    const ey = by - ay;
+    const cross = dx * ey - dy * ex;
+    if (Math.abs(cross) < 1e-9) continue; // parallel, never meets
+    const alongRay = ((ax - px) * ey - (ay - py) * ex) / cross;
+    const alongEdge = ((ax - px) * dy - (ay - py) * dx) / cross;
+    if (alongRay > 0 && alongEdge >= 0 && alongEdge <= 1) nearest = Math.min(nearest, alongRay);
+  }
+  return nearest;
+}
+
+const angleTo = ([x, y]: Point) => Math.atan2(y - player[1], x - player[0]);
+
+// One ray at each corner and one just either side, so light slips past the corner to what's behind.
+const lit = edges
+  .flatMap(([corner]) => [-1e-4, 0, 1e-4].map((nudge) => angleTo(corner) + nudge))
+  .sort((a, b) => a - b)
+  .map((a) => {
+    const d = cast(a);
+    return `${(player[0] + Math.cos(a) * d).toFixed(1)},${(player[1] + Math.sin(a) * d).toFixed(1)}`;
+  })
+  .join(' ');
+
+const canSee = (p: Point) => cast(angleTo(p)) > Math.hypot(p[0] - player[0], p[1] - player[1]);
+---
+<svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+  <defs>
+    <pattern id="tiles" width={TILE} height={TILE} patternUnits="userSpaceOnUse">
+      <path d={`M${TILE} 0H0V${TILE}`} />
+    </pattern>
+  </defs>
+  <rect class="fog" width={W} height={H} />
+  <polygon class="lit" points={lit} />
+  <rect width={W} height={H} fill="url(#tiles)" />
+  {walls.map(([x, y, w, h]) => (
+    <g>
+      <rect class="wall" x={x} y={y} width={w} height={h} />
+      <rect class="wall-top" x={x} y={y} width={w} height="8" />
+    </g>
+  ))}
+  {others.map((p) =>
+    canSee(p) ? (
+      <g class="seen">
+        <line x1={player[0]} y1={player[1]} x2={p[0]} y2={p[1]} />
+        <circle cx={p[0]} cy={p[1]} r="13" />
+      </g>
+    ) : (
+      <circle class="unseen" cx={p[0]} cy={p[1]} r="12" />
+    ),
+  )}
+  <circle class="player" cx={player[0]} cy={player[1]} r="15" />
+  <circle class="player-core" cx={player[0]} cy={player[1]} r="6" />
+</svg>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+  }
+
+  .fog { fill: #08318f; }
+  .lit { fill: #dfe9ff; }
+  .wall { fill: #061a4d; }
+  .wall-top { fill: #2a4fae; }
+  pattern path { fill: none; stroke: #5f86e6; stroke-opacity: 0.3; }
+  .seen line { stroke: #ff6b42; stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; }
+  .seen circle { fill: #ff6b42; stroke: #ffffff; stroke-width: 3; }
+  .unseen { fill: none; stroke: #9db8f7; stroke-width: 2; stroke-dasharray: 5 5; }
+  .player { fill: #0b49d1; stroke: #ffffff; stroke-width: 4; }
+  .player-core { fill: #ffffff; }
+</style>

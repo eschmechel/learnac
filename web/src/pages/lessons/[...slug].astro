@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
+import Article from '../../layouts/Article.astro';
 
 export async function getStaticPaths() {
   const lessons = await getCollection('lessons');
@@ -9,15 +10,37 @@ export async function getStaticPaths() {
 const { lesson } = Astro.props;
 const { Content } = await render(lesson);
 ---
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <title>{lesson.data.title} · learnac</title>
-  </head>
-  <body>
-    <main>
-      <h1>{lesson.data.title}</h1>
-      <Content />
-    </main>
-  </body>
-</html>
+<Article title={lesson.data.title}>
+  <header slot="before">
+    <div class="meta">
+      <span class="track">{lesson.data.track}</span>
+      {/* A signed-in progress marker fits here, on the right of the track name. */}
+    </div>
+    <h1>{lesson.data.title}</h1>
+  </header>
+  <Content />
+</Article>
+
+<style>
+  header {
+    max-width: var(--measure);
+    margin-bottom: 2rem;
+  }
+
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.6rem;
+    color: var(--muted);
+  }
+
+  .track::first-letter {
+    text-transform: uppercase;
+  }
+
+  /* ::first-letter only works on block-level boxes. */
+  .track {
+    display: block;
+  }
+</style>

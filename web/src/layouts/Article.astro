@@ -1,0 +1,27 @@
+---
+// A page of long-form text inside the shared shell. Used by lessons and by MDX pages.
+import Base from './Base.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** MDX pages that set `layout:` pass their frontmatter here. */
+  frontmatter?: { title?: string; description?: string };
+}
+
+const { title, description } = Astro.props.frontmatter ?? Astro.props;
+---
+<Base title={title} description={description}>
+  <div class="wrap page">
+    <slot name="before" />
+    <article class="prose">
+      <slot />
+    </article>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-block: clamp(2rem, 6vw, 4.5rem);
+  }
+</style>
