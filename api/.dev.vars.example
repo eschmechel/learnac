@@ -1,0 +1,4 @@
+# Copy to api/.dev.vars (already in .gitignore). Never commit the real values.
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+OAUTH_REDIRECT_URI=http://localhost:4321/api/auth/callback
