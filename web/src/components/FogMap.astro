@@ -60,7 +60,7 @@ const lit = edges
 
 const canSee = (p: Point) => cast(angleTo(p)) > Math.hypot(p[0] - player[0], p[1] - player[1]);
 ---
-<svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+<svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
     <pattern id="tiles" width={TILE} height={TILE} patternUnits="userSpaceOnUse">
       <path d={`M${TILE} 0H0V${TILE}`} />
@@ -90,9 +90,11 @@ const canSee = (p: Point) => cast(angleTo(p)) > Math.hypot(p[0] - player[0], p[1
 </svg>
 
 <style>
+  /* Takes the height it's given and crops the edges, like object-fit: cover. */
   svg {
     display: block;
     width: 100%;
+    height: 100%;
   }
 
   .fog { fill: #08318f; }

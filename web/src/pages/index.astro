@@ -13,10 +13,10 @@ const [first] = lessons;
     <div class="wrap hero-grid">
       <div class="intro">
         {/* WORDING (Elliott): headline and intro. Both are from the content policy for now. */}
-        <h1>learnac teaches anti-cheat from the defender's side.</h1>
+        <h1>learnac teaches anti-cheat from the defender’s side.</h1>
         <p>
-          Some lessons show how a cheat works, because you can't write a detector for something you've never seen.
-          That's the only reason cheats show up here.
+          Some lessons show how a cheat works, because you can’t write a detector for something you’ve never seen.
+          That’s the only reason cheats show up here.
         </p>
         {first && <a class="start" href={`/lessons/${first.id}/`}>{first.data.title}</a>}
       </div>
@@ -43,10 +43,10 @@ const [first] = lessons;
       <h2>The sandbox rule</h2>
       <div class="rule-text">
         <p>
-          Every lab runs against a target you own. Usually that's an open-source game or a graybox project built for the
+          Every lab runs against a target you own. Usually that’s an open-source game or a graybox project built for the
           lab, sometimes an old build. You run it on your own machine or in a VM.
         </p>
-        <p>No lab touches a live game or anyone else's computer.</p>
+        <p>No lab touches a live game or anyone else’s computer.</p>
         <p><a href="/policy/">Read the content policy</a></p>
       </div>
     </div>
@@ -58,6 +58,7 @@ const [first] = lessons;
     --focus: #ffffff;
     background: var(--band);
     color: var(--on-band);
+    overflow: clip;
   }
 
   .hero-grid {
@@ -96,12 +97,10 @@ const [first] = lessons;
     text-decoration: underline;
   }
 
-  /* The map runs the full height of the band. */
+  /* The map fills the band from the middle of the page to the right edge of the window. */
   .map {
     align-self: stretch;
-    display: grid;
-    align-items: center;
-    background: #08318f;
+    margin-right: calc(-1 * max(var(--gutter), (100vw - var(--page)) / 2));
   }
 
   .block {
