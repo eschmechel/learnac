@@ -25,7 +25,7 @@ const unit = chapters.filter(({ unit }) => unit === chapter.unit);
     ])}
   </div>
   <p>
-    <span data-text>{sample?.labDone ? `2 of ${unit.length * 2} in ${chapter.unitName}.` : 'The lab stays open on the course page.'}</span>
+    <span data-text>{sample?.labDone ? `2 of ${unit.length * 2} in ${chapter.unitName}.` : 'The lab stays open on the course page.'}</span>{' '}
     {sample?.xp ? <span>You’re on <b>{sample.xp} XP</b>.</span> : <span class="when-out">Saved in this browser only.</span>}
   </p>
   <div class="row">
