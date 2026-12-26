@@ -1,0 +1,29 @@
+---
+// One dot per shot, placed by how long it took to fire. The three players are made up.
+import { label, svg } from '../../lib/dots';
+import { seeded } from '../../lib/seeded';
+import Frame from './Frame.astro';
+
+const at = (ms: number) => 130 + (ms - 150) * 1.18;
+const random = seeded(5);
+const rows: [name: string, y: number, ms: () => number][] = [
+  ['Player 1', 96, () => 215 + random() * random() * 330],
+  ['Player 2', 176, () => 238 + random() * 9],
+  ['Player 3', 256, () => 205 + random() * random() * 380],
+];
+const picture = svg(
+  720,
+  350,
+  rows
+    .map(
+      ([name, y, ms]) =>
+        `${label(20, y + 6, name, 'start')}<path d="M130 ${y}H700" stroke="var(--line)" stroke-width="2"/>` +
+        Array.from({ length: 18 }, () => `<circle cx="${at(ms()).toFixed(0)}" cy="${y}" r="9" fill="var(--ink)" fill-opacity=".62"/>`).join(''),
+    )
+    .join('') +
+    [200, 300, 400, 500, 600].map((ms) => label(at(ms), 316, ms)).join('') +
+    label(20, 40, 'From seeing someone to firing, in milliseconds', 'start'),
+  'Three rows of dots. Players 1 and 3 are spread out. Player 2’s dots sit almost on top of each other.',
+);
+---
+<Frame quiet><Fragment set:html={picture} /></Frame>

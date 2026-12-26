@@ -1,0 +1,126 @@
+---
+import { dotField, person, sight, svg, you } from '../../lib/dots';
+import { top } from '../../words/home';
+import StartButton from '../StartButton.astro';
+import { description, height, others, quiet, reach, start, step, walls, width } from './hero-map';
+
+const map = sight(walls, width, height);
+const picture = svg(
+  width,
+  height,
+  dotField({ width, height, walls, step, reach, quiet, player: start }) +
+    others.map((at) => person(at, map.sees(start, at), 19)).join('') +
+    you(start, 20),
+  '',
+  'xMidYMid slice',
+);
+---
+<section class="hero">
+  <div
+    class="map"
+    id="hero-map"
+    tabindex="0"
+    role="application"
+    aria-label={`${description} Use the arrow keys to walk.`}
+    set:html={picture}
+  />
+  <div class="words">
+    <h1>{top.headline}</h1>
+    <p>{top.line}</p>
+    <StartButton />
+  </div>
+  <button type="button" class="pause" data-pause hidden>Pause the motion</button>
+</section>
+
+<script>
+  import { heroMap } from '../../scripts/hero-map';
+  const box = document.querySelector<HTMLElement>('#hero-map');
+  if (box) heroMap(box);
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    height: min(900px, 100svh);
+    min-height: 640px;
+    /* Under the header, which sits on top of the map. */
+    margin-top: -4.875rem;
+    overflow: hidden;
+  }
+
+  .map {
+    position: absolute;
+    inset: 0;
+  }
+
+  .map:focus-visible {
+    outline-offset: -8px;
+    border-radius: var(--radius);
+  }
+
+  .map :global(:is(svg, canvas)) {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+    mask: linear-gradient(#000 52%, transparent 97%);
+  }
+
+  /* Presses on the space around the words go through to the map. */
+  .words {
+    position: relative;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: clamp(130px, 21vh, 190px) 20px 0;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .words :global(a) {
+    pointer-events: auto;
+  }
+
+  h1 {
+    font-size: var(--h1-home);
+    line-height: 1;
+  }
+
+  p {
+    margin: 1.125rem 0 1.375rem;
+    font-size: 1.3125rem;
+  }
+
+  @media (max-width: 860px) {
+    .hero {
+      height: 700px;
+      min-height: 0;
+      margin-top: -4.25rem;
+    }
+
+    .words {
+      padding-top: 104px;
+    }
+  }
+</style>
+
+<style is:global>
+  .pause {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 1.25rem;
+    z-index: 2;
+    min-height: 2.75rem;
+    padding: 0 1.125rem;
+    border: 0;
+    border-radius: var(--pill-radius);
+    background: var(--hover);
+    color: var(--text-2);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .pause:hover {
+    background: var(--pill);
+    color: var(--ink);
+  }
+</style>

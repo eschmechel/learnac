@@ -4,27 +4,28 @@ import { defineConfig, fontProviders } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
+/** One variable font file, Latin letters only, served from our own domain so no visitor's browser calls a font host. */
+const font = (/** @type {string} */ name, /** @type {string} */ file, /** @type {`--${string}`} */ cssVariable, /** @type {string} */ weight, /** @type {string} */ fallback) => ({
+  provider: fontProviders.local(),
+  name,
+  cssVariable,
+  fallbacks: [fallback],
+  options: {
+    variants: /** @type {[any]} */ ([{ src: [`@fontsource-variable/${file}/files/${file}-latin-wght-normal.woff2`], weight, style: 'normal' }]),
+  },
+});
+
 // https://astro.build/config
 export default defineConfig({
   site: 'https://learnac.dev',
-  integrations: [mdx(), sitemap()],
-  // Served from our own domain, so no visitor's browser calls a font host.
+  integrations: [
+    mdx(),
+    // The states page is for looking at the design, and nobody should land on "Passed" from a search.
+    sitemap({ filter: (page) => !/\/(states|passed)\/$/.test(page) }),
+  ],
   fonts: [
-    {
-      provider: fontProviders.local(),
-      name: 'Archivo',
-      cssVariable: '--font-archivo',
-      options: {
-        variants: [
-          {
-            src: ['@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2'],
-            weight: '100 900',
-            stretch: '62% 125%',
-            style: 'normal',
-          },
-        ],
-      },
-    },
+    font('Host Grotesk', 'host-grotesk', '--font-host-grotesk', '300 800', 'sans-serif'),
+    font('Sometype Mono', 'sometype-mono', '--font-sometype-mono', '400 700', 'monospace'),
   ],
   vite: {
     server: {

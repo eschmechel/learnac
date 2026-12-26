@@ -1,0 +1,53 @@
+---
+// "What did your terminal say?" Nobody has to sign in for a lab, so people tell the page. Picking one shows every
+// element on the page whose data-said has that word in it, and hides the rest.
+interface Props {
+  answers: [word: string, text: string][];
+}
+const { answers } = Astro.props;
+---
+<div class="said" role="group" aria-label="What did your terminal say?">
+  <h3>What did your terminal say?</h3>
+  {answers.map(([word, text]) => <button type="button" aria-pressed="false" data-says={word}>{text}</button>)}
+</div>
+
+<script>
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-says]')];
+  const parts = [...document.querySelectorAll<HTMLElement>('[data-said]')];
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+      for (const part of parts) part.hidden = !part.dataset.said!.split(' ').includes(button.dataset.says!);
+    });
+  }
+</script>
+
+<style>
+  .said {
+    display: grid;
+    gap: 0.625rem;
+    width: 100%;
+    margin-top: 0.375rem;
+  }
+
+  button {
+    min-height: 3.25rem;
+    padding: 0.625rem 1.25rem;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-small);
+    background: var(--paper);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    text-align: left;
+    transition: background 0.12s;
+  }
+
+  button:hover {
+    background: var(--yellow-soft);
+  }
+
+  button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+</style>

@@ -1,0 +1,357 @@
+---
+// The first three units, each with a bit of code that runs line by line beside a picture.
+// The code is in words/code-samples.ts and the pictures are in code-pictures.ts.
+import { lessonHref, units } from '../../lib/course';
+import { code } from '../../words/home';
+import { samples } from '../../words/code-samples';
+import Later from '../Later.astro';
+import { pictures } from './code-pictures';
+
+const panels = samples.map((sample) => {
+  const unit = units.find(({ id }) => id === sample.unit);
+  if (!unit) throw new Error(`words/code-samples.ts names the unit "${sample.unit}", which isn't in content/units.yaml.`);
+  return { ...sample, unit, last: sample.run.at(-1)!.steps.at(-1)! };
+});
+
+/** Just enough colouring for a few lines of Go: comments, keywords and the functions being called. */
+const paint = (line: string) => {
+  const safe = line.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
+  const cut = safe.indexOf('//');
+  const [body, comment] = cut < 0 ? [safe, ''] : [safe.slice(0, cut), safe.slice(cut)];
+  return (
+    body
+      .replace(/\b(func|for|if|return|range|bool|string)\b/g, '<span class="keyword">$1</span>')
+      .replace(/\b(\w+)(?=\()/g, '<span class="call">$1</span>') +
+    (comment && `<span class="comment">${comment}</span>`)
+  );
+};
+---
+<section>
+  <div class="wrap">
+    <h2>{code.heading}</h2>
+    <div id="unit-code" data-runs={JSON.stringify(samples.map(({ run }) => run))}>
+      <div class="controls">
+        <div class="tabs" role="tablist" aria-label="Units">
+          {panels.map(({ unit }, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${unit.id}`}
+              aria-controls={`panel-${unit.id}`}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              tabindex={i === 0 ? 0 : -1}>{unit.name}</button
+            >
+          ))}
+        </div>
+        <div class="run">
+          <button type="button" data-play>Pause</button>
+          <button type="button" data-next-line>Next line</button>
+        </div>
+      </div>
+
+      {panels.map(({ unit, lines, run, last }, i) => (
+        <div class="panel" role="tabpanel" id={`panel-${unit.id}`} aria-labelledby={`tab-${unit.id}`} hidden={i > 0}>
+          <figure class="picture" set:html={pictures[unit.id]} />
+          <div class="code">
+            <pre tabindex="0" aria-label={`Go code, ${unit.name}`}>{lines.map((line, n) => (
+              <span class:list={['line', { on: n === last[0] }]} data-line><Fragment set:html={paint(line)} /><em data-note>{n === last[0] ? last[1] : ''}</em></span>
+            ))}</pre>
+            <p class="now" data-now>{last[1]}</p>
+            <ol role="list" aria-label="Log">
+              {run.map(({ log, result, good }) => (
+                <li class={good ? 'good' : 'bad'} data-log><span>{log}</span><b>{result}</b></li>
+              ))}
+            </ol>
+          </div>
+          <div class="about">
+            <p>{unit.line}</p>
+            <ol role="list">
+              {unit.chapters.map((chapter) => <li><a href={lessonHref(chapter)}>{chapter.name}</a></li>)}
+            </ol>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="later"><Later heading={code.later} /></div>
+  </div>
+</section>
+
+<script>
+  import { unitCode } from '../../scripts/unit-code';
+  const root = document.querySelector<HTMLElement>('#unit-code');
+  if (root) unitCode(root);
+</script>
+
+<style>
+  section {
+    padding-block: var(--section);
+    background: var(--warm);
+  }
+
+  h2 {
+    margin-bottom: 1.75rem;
+    font-size: var(--h2-home);
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.625rem 1rem;
+  }
+
+  .run {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .run button {
+    min-height: 2.875rem;
+    padding: 0 1.125rem;
+    border: 0;
+    border-radius: var(--pill-radius);
+    background: none;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  .run button:hover {
+    background: var(--pill);
+  }
+
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.62fr);
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .picture,
+  .about {
+    border-radius: var(--radius);
+    background: var(--paper);
+    box-shadow: 0 0 0 1px rgb(43 38 34 / 0.07);
+  }
+
+  .picture {
+    overflow: hidden;
+  }
+
+  .picture :global(svg) {
+    width: 100%;
+    height: 100%;
+    font-family: var(--font);
+  }
+
+  .code {
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    min-width: 0;
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: var(--on-dark);
+    font: 400 1rem/1.9 var(--mono);
+    overflow: hidden;
+  }
+
+  pre {
+    padding: 1.25rem 0;
+    font: inherit;
+    overflow-x: auto;
+  }
+
+  pre:focus-visible {
+    outline-color: var(--yellow);
+    outline-offset: -4px;
+    border-radius: var(--radius);
+  }
+
+  .line {
+    display: block;
+    min-width: max-content;
+    padding: 0 1.375rem;
+    transition: background 0.15s;
+  }
+
+  .line.on {
+    background: var(--dark-2);
+  }
+
+  .line :global(.comment) {
+    color: #b5a99c;
+  }
+
+  .line :global(.keyword) {
+    color: var(--dark-orange);
+  }
+
+  .line :global(.call) {
+    color: var(--yellow);
+  }
+
+  .line em {
+    margin-left: 1.625rem;
+    color: #ffd97a;
+    font-style: normal;
+  }
+
+  .now {
+    display: none;
+    background: var(--dark-2);
+    color: #ffd97a;
+  }
+
+  .code ol {
+    padding: 0.75rem 1.375rem 1rem;
+    border-top: 1px solid var(--dark-line);
+    line-height: 2;
+  }
+
+  .code li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.875rem;
+    transition: opacity 0.2s;
+  }
+
+  .code li:global(.waiting) {
+    opacity: 0;
+  }
+
+  .good b {
+    color: var(--dark-green);
+    font-weight: 600;
+  }
+
+  .bad b {
+    color: var(--dark-orange);
+    font-weight: 600;
+  }
+
+  .about {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    gap: 0.875rem 1rem;
+    align-items: center;
+    padding: 1.75rem;
+  }
+
+  .about p {
+    font-size: 1.4375rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.28;
+  }
+
+  .about ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+  }
+
+  .about a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    border-bottom: 2px solid var(--pill);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .about a:hover {
+    border-color: var(--yellow);
+  }
+
+  .later {
+    --later-heading: 1.375rem;
+    margin-top: 2.875rem;
+  }
+
+  /* ---------- What the running code does to the pictures */
+  .picture :global(.case *) {
+    transition: opacity 0.2s;
+  }
+
+  .picture :global([data-state='waiting'] :is(.line, .answer)),
+  .picture :global([data-state='asking'] .answer) {
+    opacity: 0;
+  }
+
+  .picture :global([data-state='done'] .line) {
+    opacity: 0.3;
+  }
+
+  .picture :global(.aim) {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .picture :global([data-state='waiting'] .aim) {
+    stroke-dashoffset: 1;
+    /* A round cap still shows as a dot on an empty line. */
+    opacity: 0;
+  }
+
+  @media (max-width: 860px) {
+    .panel {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .picture :global(svg) {
+      height: auto;
+      max-height: 300px;
+      aspect-ratio: 400 / 260;
+    }
+
+    .about {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .about ol {
+      display: grid;
+      gap: 0;
+    }
+
+    .tabs {
+      width: 100%;
+    }
+
+    .tabs button {
+      flex: 1;
+      min-width: 0;
+      padding: 0 0.375rem;
+      font-size: 0.9375rem;
+      line-height: 1.15;
+    }
+
+    .code {
+      font-size: 0.90625rem;
+    }
+
+    .line {
+      padding: 0 1rem;
+    }
+
+    /* The note moves under the code, where it can't run off the side. */
+    .line em {
+      display: none;
+    }
+
+    .now {
+      display: block;
+      min-height: 2.625rem;
+      padding: 0.5rem 1rem;
+    }
+
+    .code ol {
+      padding: 0.625rem 1rem 0.875rem;
+    }
+  }
+</style>

@@ -1,0 +1,59 @@
+---
+// Lesson 1: one move, and a wall in the way. Picking an answer shows what the server would do with it.
+import { cross, dotField, label, person, svg, you, type Point, type Wall } from '../../lib/dots';
+import Frame from './Frame.astro';
+
+const width = 720;
+const height = 360;
+const walls: Wall[] = [
+  [336, 48, 48, 208],
+  [96, 48, 112, 48],
+  [560, 256, 112, 48],
+];
+const from: Point = [208, 200];
+const to: Point = [512, 152];
+const wallX = 336;
+const wallY = from[1] + ((to[1] - from[1]) * (wallX - from[0])) / (to[0] - from[0]);
+
+const field = dotField({ width, height, walls, player: from, reach: 420 }) + person([640, 90], false);
+const line = (dashes: string) =>
+  `<path d="M${from}L${to}" stroke="var(--paper)" stroke-width="11" stroke-linecap="round"/><path d="M${from}L${to}" stroke="var(--ink)" stroke-width="5" ${dashes} stroke-linecap="round"/>`;
+const target = `<circle cx="${to[0]}" cy="${to[1]}" r="21" fill="var(--paper)" stroke="var(--ink)" stroke-width="5"/>`;
+const here = you(from) + label(from[0], from[1] + 48, 'is here');
+
+const versions = [
+  {
+    when: 'ask',
+    picture: line('stroke-dasharray="1 12"') + target + label(to[0], to[1] + 50, 'wants to be here') + here,
+    says: 'A map in dots. A player on the left of a wall asks to be on the right of it.',
+  },
+  {
+    when: '0',
+    picture: line('') + you(to) + label(to[0], to[1] + 50, 'is here now') + `<circle cx="${from[0]}" cy="${from[1]}" r="15" fill="var(--paper)" stroke="var(--ink)" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/>` + label(from[0], from[1] + 48, 'was here'),
+    says: 'You let the move through. The player is on the other side of the wall.',
+  },
+  {
+    when: '1',
+    picture:
+      `<path d="M${from}L${wallX - 20} ${wallY + 3}" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>` +
+      cross([wallX - 12, wallY + 2]) + here,
+    says: 'The move stops at the wall, and the player stays where they were.',
+  },
+];
+---
+<Frame>
+  <div class="move-map" aria-live="polite">
+    {versions.map(({ when, picture, says }) => (
+      <div data-when={when} hidden={when !== 'ask'} set:html={svg(width, height, field + picture, says)} />
+    ))}
+  </div>
+</Frame>
+
+<script>
+  document.addEventListener('learnac:picked', (event) => {
+    const picked = String((event as CustomEvent<number>).detail);
+    for (const version of document.querySelectorAll<HTMLElement>('.move-map [data-when]')) {
+      version.hidden = version.dataset.when !== picked;
+    }
+  });
+</script>

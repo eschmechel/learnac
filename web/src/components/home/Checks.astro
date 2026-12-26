@@ -1,0 +1,192 @@
+---
+import { checks } from '../../words/home';
+import { picture } from './checks-stack';
+---
+<section class="wrap" aria-labelledby="checks-heading">
+  <div class="intro">
+    <h2 id="checks-heading">{checks.heading}</h2>
+    <p>{checks.line}</p>
+  </div>
+  <div class="stack" id="checks">
+    <div class="picture">
+      <Fragment set:html={picture} />
+      <button type="button" class="pause" data-pause hidden>Pause the motion</button>
+    </div>
+    <ol role="list">
+      {checks.steps.map(({ name, result, text, source }) => (
+        <li data-caption>
+          <h3>{name}</h3>
+          {result && <p class="result">{result}</p>}
+          <p>{text}</p>
+          {source && (
+            <small>
+              {source.verb}: <a href={source.href} target="_blank" rel="noopener">{source.name}</a>, {source.by}
+            </small>
+          )}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { checksStack } from '../../scripts/checks-stack';
+  const root = document.querySelector<HTMLElement>('#checks');
+  if (root) checksStack(root);
+</script>
+
+<style>
+  section {
+    position: relative;
+    padding-top: var(--section);
+  }
+
+  section::before {
+    content: '';
+    position: absolute;
+    inset: 0 var(--gutter) auto;
+    border-top: 1px solid var(--line);
+  }
+
+  h2 {
+    font-size: var(--h2-home);
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .intro {
+    max-width: 44ch;
+  }
+
+  .intro p {
+    margin-top: 1rem;
+  }
+
+  .stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 0 clamp(28px, 5vw, 80px);
+  }
+
+  .picture {
+    position: sticky;
+    top: 6vh;
+    display: grid;
+    align-self: start;
+    place-items: center;
+    height: 88vh;
+  }
+
+  .picture :global(svg) {
+    width: 100%;
+    height: 100%;
+    max-height: 760px;
+    overflow: visible;
+    font-family: var(--font);
+  }
+
+  .picture .pause {
+    right: auto;
+    left: 0;
+    bottom: 0;
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 66vh;
+  }
+
+  li:last-child {
+    min-height: 88vh;
+  }
+
+  li h3 {
+    font-size: clamp(30px, 3.4vw, 46px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  li p {
+    max-width: 44ch;
+    font-size: 1.25rem;
+  }
+
+  .result {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: var(--text);
+    font-weight: 700;
+  }
+
+  .result::before {
+    content: '';
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--orange);
+  }
+
+  .picture :global(.plate) {
+    transition:
+      transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.35s;
+  }
+
+  .live .picture :global(.plate.away) {
+    transform: translateY(-90px);
+    opacity: 0;
+  }
+
+  .picture :global(.flash) {
+    transition: opacity 0.35s;
+  }
+
+  .live .picture :global(:is(.stopped, .flag):not(.on)) {
+    opacity: 0;
+  }
+
+  @media (max-width: 860px) {
+    .stack {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .picture {
+      top: 0;
+      z-index: 2;
+      height: 50vh;
+      height: 50svh;
+      padding: 0.75rem 0;
+      overflow: hidden;
+      background: var(--paper);
+    }
+
+    .picture .pause {
+      bottom: 0.5rem;
+      padding-inline: 0.875rem;
+    }
+
+    li,
+    li:last-child {
+      justify-content: flex-start;
+      min-height: 56vh;
+      padding: 1.625rem 0 2.5rem;
+    }
+
+    li p {
+      font-size: var(--text-lead);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    li,
+    li:last-child {
+      min-height: 0;
+      padding: 1.375rem 0;
+    }
+  }
+</style>

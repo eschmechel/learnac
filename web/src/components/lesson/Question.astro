@@ -1,0 +1,216 @@
+---
+// A question and its answers. Lessons use the plain version, where picking one only marks it as picked.
+// Marking happens on the server, so the right answer never comes with the page. Everything after `picked` is
+// what the page will show once the API answers, and the states page has one of each.
+import { xp } from '../../words/site';
+
+interface Props {
+  ask: string;
+  options: string[];
+  picked?: number;
+  result?: 'right' | 'second-right' | 'wrong' | 'wrong-twice' | 'skipped';
+  /** Which one was right. Only sent once there's nothing left to try. */
+  right?: number;
+  why?: string;
+  /** Second go, at a similar question. */
+  second?: boolean;
+  /** Shows what it's worth. Signed-in people only. */
+  worth?: boolean;
+}
+const { ask, options, picked, result, right, why, second = false, worth = false } = Astro.props;
+const over = result !== undefined;
+const passed = result === 'right' || result === 'second-right';
+const look = (i: number) => {
+  if (!over || result === 'skipped') return '';
+  if (i === picked) return passed ? 'right' : 'wrong';
+  return i === right ? 'right' : 'dim';
+};
+const says = { right: 'Right', wrong: 'Your answer, wrong', dim: '', '': '' };
+const opening = { right: 'Right.', 'second-right': 'Right.', wrong: 'Not that one.', 'wrong-twice': 'Not that one either.', skipped: 'Skipped.' };
+---
+<section class:list={['question', { pair: options.length === 2 }]} aria-label="Question" data-question={over ? undefined : ''}>
+  <div class="ask">
+    <h2>{ask}</h2>
+    {worth && !(over && result !== 'wrong') && <span class="xp-worth">{second || result === 'wrong' ? xp.secondTry : xp.question} XP</span>}
+  </div>
+  <div class="answers">
+    {options.map((option, i) => (
+      <button type="button" class={look(i)} aria-pressed={over ? undefined : i === picked ? 'true' : 'false'} aria-disabled={over ? 'true' : undefined}>
+        <span>{option}</span>
+        {says[look(i)] && <em>{says[look(i)]}</em>}
+      </button>
+    ))}
+  </div>
+  {over ? (
+    <div class="feedback">
+      <p>
+        <b>{opening[result]}</b> {why}
+        {worth && passed && <b class="got">+{result === 'right' ? xp.question : xp.secondTry} XP</b>}
+      </p>
+      {result === 'wrong' && (
+        <div class="row">
+          <button type="button" class="btn btn-small">Try a similar one{worth && ` for ${xp.secondTry} XP`}</button>
+          <button type="button" class="link">Skip it</button>
+        </div>
+      )}
+    </div>
+  ) : (
+    <p class="not-yet" data-unmarked hidden>Picked. Answers aren’t marked yet, so Next is open either way.</p>
+  )}
+</section>
+
+<script>
+  // Tells the page which answer was picked. MoveMap listens and changes its picture.
+  for (const question of document.querySelectorAll<HTMLElement>('[data-question]')) {
+    const answers = [...question.querySelectorAll<HTMLButtonElement>('.answers button')];
+    answers.forEach((answer, i) =>
+      answer.addEventListener('click', () => {
+        for (const other of answers) other.setAttribute('aria-pressed', String(other === answer));
+        question.querySelector<HTMLElement>('[data-unmarked]')!.hidden = false;
+        document.dispatchEvent(new CustomEvent('learnac:picked', { detail: i }));
+      }),
+    );
+  }
+</script>
+
+<style>
+  .question {
+    display: grid;
+    gap: 1rem;
+    margin-top: 0.5rem;
+    padding-top: 1.625rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .question > * {
+    min-width: 0;
+  }
+
+  .ask {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+
+  h2 {
+    flex: 1;
+    max-width: 30ch;
+    line-height: 1.14;
+  }
+
+  .xp-worth {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 3px;
+    font-weight: 700;
+  }
+
+  .xp-worth::before {
+    content: '';
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--yellow);
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+
+  .answers {
+    display: grid;
+    gap: 0.625rem;
+  }
+
+  .answers button {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    width: 100%;
+    min-height: 3.75rem;
+    padding: 0.875rem 1.375rem;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-small);
+    background: var(--paper);
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: left;
+    transition:
+      background 0.12s,
+      border-color 0.12s;
+  }
+
+  .answers button:hover {
+    background: var(--yellow-soft);
+  }
+
+  .answers button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .answers button[aria-disabled] {
+    background: var(--paper);
+    cursor: default;
+  }
+
+  .answers em {
+    font-size: 1rem;
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  .answers .right {
+    border-color: var(--green);
+    background: var(--green-soft);
+    color: var(--green-text);
+  }
+
+  .answers .wrong {
+    border-color: var(--red);
+    background: var(--red-soft);
+    color: var(--red-text);
+  }
+
+  .answers .dim {
+    border-color: #c7c0b7;
+    color: var(--muted);
+  }
+
+  /* Two answers sit side by side, like the accept and reject buttons they often are. */
+  .pair .answers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pair .answers button {
+    justify-content: center;
+    min-height: 4.25rem;
+    font-size: 1.3125rem;
+  }
+
+  .feedback {
+    display: grid;
+    gap: 0.875rem;
+  }
+
+  .feedback p {
+    max-width: 60ch;
+  }
+
+  .got {
+    display: inline-block;
+    margin-left: 0.375rem;
+    padding: 1px 12px;
+    border-radius: var(--pill-radius);
+    background: var(--yellow);
+  }
+
+  @media (max-width: 420px) {
+    .pair .answers button {
+      padding: 0.75rem;
+      font-size: 1.1875rem;
+    }
+  }
+</style>

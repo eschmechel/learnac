@@ -1,0 +1,121 @@
+---
+// The small note after a chapter. It opens when Next leads here from the end of one (the address ends in #chapter-done),
+// or from "Skip this lab for now" (#lab-later). It never blocks the page.
+import { chapters, type Chapter } from '../../lib/course';
+import Mark from '../Mark.astro';
+
+interface Props {
+  /** The chapter that was just left. */
+  chapter: Chapter;
+  /** Shows it open, for the states page. */
+  sample?: { labDone: boolean; xp?: number };
+}
+const { chapter, sample } = Astro.props;
+const unit = chapters.filter(({ unit }) => unit === chapter.unit);
+---
+<section class:list={['note', { sample }]} aria-label="Your progress" id={sample ? undefined : 'chapter-done'} hidden={!sample} tabindex="-1">
+  <button type="button" class="close" aria-label="Close" data-close>
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2L14 14M14 2L2 14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+  </button>
+  <h2 data-title>{sample?.labDone ? 'That’s a chapter done' : 'Lesson read, lab still to do'}</h2>
+  <div class="marks">
+    {unit.flatMap((c) => [
+      <span data-stop={c.id}><Mark size={38} state={sample && c === chapter ? 'done' : 'ahead'} /></span>,
+      <Mark size={38} state={sample?.labDone && c === chapter ? 'done' : 'ahead'} />,
+    ])}
+  </div>
+  <p>
+    <span data-text>{sample?.labDone ? `2 of ${unit.length * 2} in ${chapter.unitName}.` : 'The lab stays open on the course page.'}</span>
+    {sample?.xp ? <span>You’re on <b>{sample.xp} XP</b>.</span> : <span class="when-out">Saved in this browser only.</span>}
+  </p>
+  <div class="row">
+    <button type="button" class="btn btn-small" data-close>Carry on</button>
+    {sample?.xp ? <a class="link" href="/leaderboard/">See the leaderboard</a> : <a class="link when-out" href="/signup/">Sign up to save it</a>}
+  </div>
+</section>
+
+<script>
+  import { read } from '../../scripts/progress';
+  const note = document.querySelector<HTMLElement>('#chapter-done');
+  if (note && ['#chapter-done', '#lab-later'].includes(location.hash)) {
+    const { done } = read();
+    for (const stop of note.querySelectorAll<HTMLElement>('[data-stop]')) {
+      if (done.includes(stop.dataset.stop!)) stop.querySelector<HTMLElement>('.mark')!.dataset.mark = 'done';
+    }
+    note.hidden = false;
+    // So a refresh or a shared link doesn't open it again.
+    history.replaceState(null, '', location.pathname);
+    const close = () => (note.hidden = true);
+    for (const button of note.querySelectorAll('[data-close]')) button.addEventListener('click', close);
+    document.addEventListener('keydown', (event) => event.key === 'Escape' && close());
+  }
+</script>
+
+<style>
+  .note {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 6.125rem;
+    z-index: 15;
+    display: grid;
+    gap: 0.875rem;
+    width: min(390px, calc(100vw - 24px));
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    background: var(--paper);
+    box-shadow:
+      0 0 0 1px rgb(43 38 34 / 0.1),
+      0 26px 50px -18px rgb(0 0 0 / 0.4);
+    animation: rise 0.32s var(--ease);
+  }
+
+  .sample {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    z-index: 0;
+    width: 100%;
+    max-width: 390px;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+
+  h2 {
+    padding-right: 2.5rem;
+    font-size: 1.5625rem;
+  }
+
+  .marks {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+  }
+
+  .close:hover {
+    background: var(--warm);
+  }
+
+  @media (max-width: 860px) {
+    .note:not(.sample) {
+      right: 0.75rem;
+      bottom: 5rem;
+    }
+  }
+</style>

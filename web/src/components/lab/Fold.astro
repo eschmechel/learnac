@@ -1,0 +1,50 @@
+---
+// A line that opens to show more: hints, the solution, connecting the terminal.
+interface Props {
+  name: string;
+}
+---
+<details>
+  <summary>{Astro.props.name}</summary>
+  <div><slot /></div>
+</details>
+
+<style>
+  details {
+    width: 100%;
+    border-top: 1px solid var(--line);
+  }
+
+  details:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.25rem;
+    font-weight: 600;
+  }
+
+  summary::after {
+    content: '';
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #c7c0b7;
+    transition: 0.18s;
+  }
+
+  details[open] summary::after {
+    background: var(--ink);
+    transform: scale(1.35);
+  }
+
+  div {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+    padding-bottom: 1.125rem;
+  }
+</style>

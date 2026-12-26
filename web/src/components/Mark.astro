@@ -1,0 +1,49 @@
+---
+// The dot that says where you are: here, done, skipped or still ahead. scripts/course.ts changes `data-mark`.
+interface Props {
+  state?: 'here' | 'done' | 'skipped' | 'ahead';
+  /** Width in pixels. */
+  size?: number;
+}
+const { state = 'ahead', size = 24 } = Astro.props;
+---
+<span class:list={['mark', { big: size >= 34 }]} data-mark={state} style={`--size: ${size}px`} aria-hidden="true"></span>
+
+<style is:global>
+  .mark {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    border: 3px dotted var(--edge);
+    border-radius: 50%;
+    background: var(--paper);
+  }
+
+  .mark[data-mark='here'] {
+    border: max(3px, var(--size) * 0.1) solid var(--ink);
+    background: var(--yellow);
+  }
+
+  .mark[data-mark='done'] {
+    border: 0;
+    background: var(--ink);
+  }
+
+  .mark[data-mark='skipped'] {
+    border: 2.5px solid var(--ink);
+    background: linear-gradient(90deg, var(--ink) 50%, var(--paper) 50%);
+  }
+
+  /* A tick, once there's room for one. */
+  .mark.big[data-mark='done']::after {
+    content: '';
+    width: 26%;
+    height: 48%;
+    border: solid var(--paper);
+    border-width: 0 0.24rem 0.24rem 0;
+    border-radius: 2px;
+    transform: translateY(-10%) rotate(45deg);
+  }
+</style>

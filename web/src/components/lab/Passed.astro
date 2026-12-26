@@ -1,0 +1,110 @@
+---
+// Lesson 1's map again, with the move stopping at the wall while the light fills the page once.
+import { nextChapter, lessonHref, type Chapter } from '../../lib/course';
+import { cross, dotField, svg, you, type Point, type Wall } from '../../lib/dots';
+
+interface Props {
+  chapter: Chapter;
+}
+const { chapter } = Astro.props;
+const next = nextChapter(chapter);
+
+const width = 1440;
+const height = 760;
+const walls: Wall[] = [
+  [126, 170, 54, 240],
+  [126, 170, 162, 54],
+  [810, 560, 54, 180],
+  [210, 590, 190, 54],
+  [1240, 110, 162, 54],
+  [1260, 380, 54, 240],
+];
+const player: Point = [585, 660];
+const target: Point = [925, 628];
+const wallX = 810;
+const wallY = player[1] + ((target[1] - player[1]) * (wallX - player[0])) / (target[0] - player[0]);
+const field = { width, height, walls, player, step: 18, quiet: [720, 300, 520, 230] as [number, number, number, number] };
+const picture = svg(
+  width,
+  height,
+  dotField({ ...field, reach: 560 }) +
+    `<g class="fill">${dotField({ ...field, reach: 620, lit: true })}</g>` +
+    `<circle cx="${target[0]}" cy="${target[1]}" r="20" fill="var(--paper)" stroke="var(--ink)" stroke-width="4" stroke-dasharray="1 8" stroke-linecap="round"/>` +
+    `<path d="M${player}L${wallX - 26} ${wallY + 6}" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>` +
+    cross([wallX - 16, wallY + 3], 15) +
+    you(player, 21),
+  'The map from lesson 1, lit up. The move stops at the wall.',
+  'xMidYMid slice',
+);
+---
+<div class="passed">
+  <div class="map" set:html={picture} />
+  <div class="words">
+    <h1>Passed</h1>
+    <p class="lead">{chapter.lab.passed}</p>
+    {next ? <a class="btn" href={`${lessonHref(next)}#chapter-done`}>Next: {next.name}</a> : <a class="btn" href="/course/">Back to the course</a>}
+  </div>
+</div>
+
+<style>
+  .passed {
+    position: relative;
+    height: calc(100svh - 4.125rem);
+    min-height: 640px;
+    overflow: hidden;
+  }
+
+  .map :global(svg) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+  }
+
+  .words {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    max-width: 640px;
+    margin: auto;
+    padding: clamp(70px, 14vh, 130px) 20px 0;
+    text-align: center;
+  }
+
+  h1 {
+    font-size: clamp(4rem, 10vw, 8.75rem);
+  }
+
+  .lead {
+    color: var(--ink);
+  }
+
+  .map :global(.fill) {
+    opacity: 0;
+    animation: light 2.6s 0.35s cubic-bezier(0.3, 0.6, 0.3, 1) both;
+  }
+
+  @keyframes light {
+    0%,
+    100% {
+      opacity: 0;
+    }
+
+    35%,
+    55% {
+      opacity: 1;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .passed {
+      min-height: 600px;
+    }
+
+    .words {
+      padding-top: 54px;
+    }
+  }
+</style>

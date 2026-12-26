@@ -1,0 +1,65 @@
+---
+// A line to paste into a terminal, with a Copy button. `file` is the light version, for a file name.
+interface Props {
+  text: string;
+  file?: boolean;
+}
+const { text, file = false } = Astro.props;
+---
+<div class:list={['command', { file }]}>
+  <code>{text}</code>
+  {!file && <button type="button" data-copy={text}>Copy</button>}
+</div>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    button.addEventListener('click', async () => {
+      const copied = await navigator.clipboard.writeText(button.dataset.copy!).then(() => true, () => false);
+      button.textContent = copied ? 'Copied' : 'Couldn’t copy';
+      setTimeout(() => (button.textContent = 'Copy'), 2000);
+    });
+  }
+</script>
+
+<style>
+  .command {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    min-height: 3.5rem;
+    padding: 6px 6px 6px 1.25rem;
+    border-radius: 1rem;
+    background: var(--ink);
+    color: var(--on-dark);
+  }
+
+  .file {
+    background: var(--warm);
+    color: var(--ink);
+  }
+
+  code {
+    flex: 1;
+    font: 400 1.0625rem/1.4 var(--mono);
+    overflow-wrap: anywhere;
+  }
+
+  button {
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 0.75rem;
+    background: var(--dark-2);
+    color: var(--paper);
+    font-weight: 600;
+  }
+
+  button:hover {
+    background: #5d5247;
+  }
+
+  button:focus-visible {
+    outline-color: var(--yellow);
+  }
+</style>

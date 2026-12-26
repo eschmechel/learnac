@@ -1,0 +1,72 @@
+---
+// Cloudflare Pages shows this for any address that doesn't exist.
+import Base from '../layouts/Base.astro';
+import { dotField, person, svg, you, type Point, type Wall } from '../lib/dots';
+import { notFound } from '../words/pages';
+
+const width = 1440;
+const height = 640;
+const player: Point = [720, 430];
+const walls: Wall[] = [
+  [620, 330, 200, 36],
+  [620, 330, 36, 200],
+  [784, 330, 36, 200],
+  [620, 494, 200, 36],
+  [200, 120, 54, 240],
+  [1160, 300, 54, 200],
+  [1150, 90, 216, 54],
+];
+const others: Point[] = [[330, 480], [1080, 220], [1310, 420], [110, 300]];
+const picture = svg(
+  width,
+  height,
+  dotField({ width, height, walls, player, step: 18, reach: 260, quiet: [720, 170, 470, 170] }) +
+    others.map((at) => person(at, false)).join('') +
+    you(player),
+  '',
+  'xMidYMid slice',
+);
+---
+<Base title="Not found" hidden>
+  <div class="lost">
+    <div class="map" set:html={picture} />
+    <div class="words">
+      <h1>{notFound.heading}</h1>
+      <p class="lead">{notFound.line}</p>
+      <a class="btn" href="/course/">{notFound.button}</a>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .lost {
+    position: relative;
+    height: 640px;
+    overflow: hidden;
+    /* The footer's corridor picks up where this map ends. */
+    margin-bottom: calc(-1 * clamp(3.75rem, 8vw, 7.5rem));
+  }
+
+  .map :global(svg) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+  }
+
+  .words {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    max-width: 640px;
+    margin: auto;
+    padding: 56px 20px 0;
+    text-align: center;
+  }
+
+  .lead {
+    color: var(--ink);
+  }
+</style>

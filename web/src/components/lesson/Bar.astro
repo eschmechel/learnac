@@ -1,0 +1,189 @@
+---
+// The one bar on lessons, labs and Get ready: logo, unit contents, where you are and how far through.
+import { labHref, lessonHref, units, type Chapter } from '../../lib/course';
+import Mark from '../Mark.astro';
+
+interface Props {
+  chapter: Chapter;
+  kind: 'lesson' | 'lab';
+  /** What the bar says you're on. The chapter's name unless you give another. */
+  name?: string;
+  step?: number;
+  steps?: number;
+}
+const { chapter, kind, name, step = 0, steps = 0 } = Astro.props;
+const unit = units.find(({ id }) => id === chapter.unit)!;
+const stops = unit.chapters.flatMap((c) => [
+  { kind: 'lesson', name: c.name, href: lessonHref(c), chapter: c },
+  { kind: 'lab', name: c.lab.name, href: labHref(c), chapter: c },
+]);
+---
+<header class="bar">
+  <a class="brand" href="/">learnac</a>
+  <details class="menu contents" data-menu>
+    <summary>Unit contents</summary>
+    <div class="sheet">
+      <b>{unit.name}</b>
+      <ol role="list">
+        {stops.map((stop) => {
+          const current = stop.chapter === chapter && stop.kind === kind;
+          return (
+            <li>
+              <a href={stop.href} aria-current={current ? 'step' : undefined} data-stop={stop.kind === 'lesson' ? stop.chapter.id : undefined}>
+                <Mark size={26} state={current ? 'here' : 'ahead'} />
+                <span>{stop.name}</span>
+                <small>{stop.kind === 'lesson' ? 'Lesson' : 'Lab'}</small>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+      <a class="all" href="/course/">See the whole course</a>
+      <a class="all" href="/policy/">Content policy</a>
+    </div>
+  </details>
+  <p class="where"><b>{name ?? (kind === 'lab' ? chapter.lab.name : chapter.name)}</b><span>{unit.name}</span></p>
+  {steps > 1 && (
+    <div class="steps">
+      <span class="dots" aria-hidden="true">
+        {Array.from({ length: steps }, (_, i) => <Mark size={i + 1 === step ? 18 : 14} state={i + 1 < step ? 'done' : i + 1 === step ? 'here' : 'ahead'} />)}
+      </span>
+      <span class="count">Step {step} of {steps}</span>
+    </div>
+  )}
+  <a class="link when-out" href="/login/">Log in</a>
+</header>
+
+<script>
+  import { menus } from '../../scripts/menus';
+  import { read } from '../../scripts/progress';
+  const { done } = read();
+  for (const stop of document.querySelectorAll<HTMLElement>('.bar [data-stop]')) {
+    const mark = stop.querySelector<HTMLElement>('[data-mark="ahead"]');
+    if (mark && done.includes(stop.dataset.stop!)) mark.dataset.mark = 'done';
+  }
+  menus();
+</script>
+
+<style>
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 0.875rem 1.25rem;
+    min-height: 4.125rem;
+    padding: 0.625rem var(--gutter);
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+  }
+
+  .brand {
+    margin: 0;
+  }
+
+  .where {
+    margin-right: auto;
+    overflow: hidden;
+    line-height: 1.2;
+  }
+
+  .where :is(b, span) {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .where span {
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+
+  .steps {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+
+  .dots {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .contents .sheet {
+    right: auto;
+    left: 0;
+    width: min(400px, calc(100vw - 36px));
+    padding: 1.125rem 0.875rem;
+  }
+
+  .sheet > b {
+    padding: 0 0.875rem 0.5rem;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+
+  .sheet li a {
+    gap: 0.75rem;
+  }
+
+  .sheet li span:not(.mark) {
+    flex: 1;
+    line-height: 1.2;
+  }
+
+  .sheet [aria-current] {
+    background: var(--yellow-soft);
+  }
+
+  .sheet .all {
+    font-size: 1rem;
+  }
+
+  .sheet ol + .all {
+    margin-top: 0.5rem;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+  }
+
+  @media (max-width: 860px) {
+    .bar {
+      gap: 0.5rem 0.875rem;
+      padding-block: 0.5rem;
+    }
+
+    .brand {
+      font-size: 1.375rem;
+    }
+
+    .contents {
+      margin-right: auto;
+    }
+
+    .contents summary {
+      padding: 0 0.875rem;
+      font-size: 1rem;
+    }
+
+    .contents .sheet {
+      position: fixed;
+      top: 4rem;
+      left: 1.125rem;
+    }
+
+    /* Hidden from sight, kept for screen readers. */
+    .where,
+    .count {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+</style>

@@ -1,0 +1,206 @@
+---
+// Unit 2's map: who the server sends you. `walk` lets people drag the dark dot or move it with the arrow keys.
+import { drawSightMap, size, start } from '../../lib/sight-map';
+import Frame from './Frame.astro';
+
+interface Props {
+  walk?: boolean;
+  /** Send every position, like a server with no filter. */
+  sendEveryone?: boolean;
+}
+const { walk = false, sendEveryone = false } = Astro.props;
+const { picture, sent } = drawSightMap(start, sendEveryone);
+---
+{walk ? (
+  <div class="sight-map" data-sight-map>
+    <Frame>
+      <div class="drag" tabindex="0" role="application" aria-label="The map. Use the arrow keys to walk." style={`aspect-ratio: ${size.width} / ${size.height}`} set:html={picture} />
+    </Frame>
+    <ul role="list">
+      {sent.map(({ name, sent }) => (
+        <li class:list={{ on: sent }}>
+          <i></i><b>{name}</b><span>{sent ? 'sent' : 'held back'}</span>
+        </li>
+      ))}
+    </ul>
+    <button type="button" role="switch" aria-checked="false"><i></i>Send everyone, like a server with no filter</button>
+    <p class="sr-only" role="status"></p>
+  </div>
+) : (
+  <Frame><Fragment set:html={picture} /></Frame>
+)}
+
+<script>
+  import { walk, type Point } from '../../lib/dots';
+  import { drawSightMap, map, size, start } from '../../lib/sight-map';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-sight-map]')) {
+    const box = root.querySelector<HTMLElement>('.drag')!;
+    const rows = [...root.querySelectorAll('li')];
+    const button = root.querySelector<HTMLButtonElement>('[role="switch"]')!;
+    const status = root.querySelector<HTMLElement>('[role="status"]')!;
+    let player: Point = [...start];
+    let everyone = false;
+    let frame = 0;
+
+    const draw = () => {
+      frame = 0;
+      const { picture, sent } = drawSightMap(player, everyone);
+      box.innerHTML = picture;
+      sent.forEach((who, i) => {
+        rows[i]!.classList.toggle('on', who.sent);
+        rows[i]!.querySelector('span')!.textContent = who.seen ? 'sent' : who.sent ? 'sent anyway' : 'held back';
+      });
+    };
+    const move = (to: Point) => {
+      // Small strides, so a fast drag slides along a wall and can't jump over it.
+      for (let i = 0; i < 60 && Math.hypot(to[0] - player[0], to[1] - player[1]) >= 2; i++) {
+        const next = walk(map, player, to, 8);
+        if (next === player) break;
+        player = next;
+      }
+      frame ||= requestAnimationFrame(draw);
+    };
+    const say = () => (status.textContent = rows.map((row) => row.textContent!.trim().replace(/(sent|held)/, ' $1')).join(', '));
+
+    const place = (event: PointerEvent): Point => {
+      const rect = box.getBoundingClientRect();
+      return [((event.clientX - rect.left) / rect.width) * size.width, ((event.clientY - rect.top) / rect.height) * size.height];
+    };
+    box.addEventListener('pointerdown', (event) => {
+      const at = place(event);
+      // A finger far from the dot is probably scrolling the page.
+      if (event.pointerType === 'touch' && Math.hypot(at[0] - player[0], at[1] - player[1]) > 90) return;
+      box.setPointerCapture(event.pointerId);
+      box.classList.add('dragging');
+      move(at);
+    });
+    box.addEventListener('pointermove', (event) => {
+      if (box.classList.contains('dragging')) move(place(event));
+    });
+    for (const end of ['pointerup', 'pointercancel']) box.addEventListener(end, () => box.classList.remove('dragging'));
+
+    let wait = 0;
+    const arrows: Record<string, Point> = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] };
+    box.addEventListener('keydown', (event) => {
+      const way = arrows[event.key];
+      if (!way) return;
+      event.preventDefault();
+      move([player[0] + way[0], player[1] + way[1]]);
+      clearTimeout(wait);
+      wait = window.setTimeout(say, 500);
+    });
+    button.addEventListener('click', () => {
+      everyone = !everyone;
+      button.setAttribute('aria-checked', String(everyone));
+      draw();
+      say();
+    });
+  }
+</script>
+
+<style>
+  .sight-map {
+    display: grid;
+    gap: 1.375rem;
+  }
+
+  .drag {
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .drag:global(.dragging) {
+    cursor: grabbing;
+    touch-action: none;
+  }
+
+  .drag:focus-visible {
+    outline-offset: -4px;
+    border-radius: var(--radius);
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 0.625rem;
+    line-height: 1.25;
+  }
+
+  li i {
+    grid-row: 1 / 3;
+    width: 26px;
+    height: 26px;
+    border: 3px dotted var(--edge);
+    border-radius: 50%;
+  }
+
+  li:global(.on) i {
+    border: 0;
+    background: var(--orange);
+    box-shadow: 0 0 0 1.5px var(--ink);
+  }
+
+  li span {
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 3rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-weight: 500;
+    text-align: left;
+  }
+
+  button i {
+    flex: none;
+    position: relative;
+    width: 52px;
+    height: 30px;
+    border-radius: var(--pill-radius);
+    background: #8c857c;
+    transition: background 0.15s;
+  }
+
+  button i::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--paper);
+    transition: transform 0.15s;
+  }
+
+  button[aria-checked='true'] i {
+    background: var(--ink);
+  }
+
+  button[aria-checked='true'] i::after {
+    background: var(--orange);
+    transform: translateX(22px);
+  }
+
+  @media (max-width: 860px) {
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

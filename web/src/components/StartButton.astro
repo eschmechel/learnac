@@ -1,0 +1,36 @@
+---
+// The main button on the home page. It says "Continue" to someone who's finished a lesson before.
+// The script right after it runs before the page is drawn, so nobody sees one turn into the other.
+import { chapters, lessonHref } from '../lib/course';
+import { top } from '../words/home';
+
+const list = chapters.map((chapter) => ({ id: chapter.id, name: chapter.name, href: lessonHref(chapter) }));
+---
+<a class="btn" id="start" href={list[0]!.href}>{top.button}</a>
+<small id="start-note">{top.under} <a href="/quiz/level/">{top.level}</a></small>
+
+<script is:inline define:vars={{ list }}>
+  try {
+    const { done = [], in: signedIn } = JSON.parse(localStorage.getItem('learnac') || '{}');
+    if (done.length) {
+      const next = list.find((chapter) => !done.includes(chapter.id));
+      const start = document.getElementById('start');
+      const note = document.getElementById('start-note');
+      start.textContent = next ? 'Continue: ' + next.name : 'Back to the course';
+      start.href = next ? next.href : '/course/';
+      if (signedIn) note.textContent = done.length + ' of ' + list.length + ' lessons done.';
+      else {
+        note.textContent = 'Your place is saved in this browser. ';
+        note.append(Object.assign(document.createElement('a'), { href: '/signup/', textContent: 'Sign up to keep it' }));
+      }
+    }
+  } catch {}
+</script>
+
+<style>
+  small {
+    display: block;
+    margin-top: 0.75rem;
+    font-size: 1rem;
+  }
+</style>

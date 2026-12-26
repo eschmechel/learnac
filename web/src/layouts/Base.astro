@@ -1,20 +1,26 @@
 ---
-// The shell every page shares: <head>, header with sign-in, footer.
+// The shell every page shares: <head>, the skip link, and the header and footer unless a page brings its own.
 import { Font } from 'astro:assets';
-import LoginButton from '../components/LoginButton.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { head } from '../words/home';
 import '../styles/global.css';
 
 interface Props {
-  /** Leave out on the home page, where the tab just says "learnac". */
+  /** Leave out on the home page, which has a longer one of its own. */
   title?: string;
   /** Shown by search engines and link previews. */
   description?: string;
+  header?: boolean;
+  footer?: boolean;
+  /** Keeps the page out of search results. */
+  hidden?: boolean;
 }
 
-const { title, description } = Astro.props;
-const fullTitle = title ? `${title} · learnac` : 'learnac';
+const { title, description = head.description, header = true, footer = true, hidden = false } = Astro.props;
+const fullTitle = title ? `${title} · learnac` : head.title;
 const url = new URL(Astro.url.pathname, Astro.site);
-const isPolicy = Astro.url.pathname.startsWith('/policy');
+const picture = new URL('/share.png', Astro.site);
 ---
 <!doctype html>
 <html lang="en">
@@ -22,111 +28,37 @@ const isPolicy = Astro.url.pathname.startsWith('/policy');
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
-    {description && <meta name="description" content={description} />}
-    <link rel="canonical" href={url} />
+    <meta name="description" content={description} />
+    {hidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
     <meta property="og:title" content={fullTitle} />
-    {description && <meta property="og:description" content={description} />}
+    <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={url} />
+    <meta property="og:image" content={picture} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={head.picture} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <Font cssVariable="--font-archivo" preload />
+    <Font cssVariable="--font-host-grotesk" preload />
+    <Font cssVariable="--font-sometype-mono" />
+    <script is:inline>
+      // Every visitor gets the same file, so this picks the right version before anything is drawn.
+      // The record is written by scripts/progress.ts.
+      try {
+        const saved = JSON.parse(localStorage.getItem('learnac') || '{}');
+        if (saved.in === true) document.documentElement.setAttribute('data-signed-in', '');
+        if (saved.done && saved.done.length) document.documentElement.setAttribute('data-been-here', '');
+      } catch {}
+    </script>
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
-    <header>
-      <div class="wrap bar">
-        <a class="brand" href="/">
-          <img src="/favicon.svg" alt="" width="28" height="28" />
-          learnac
-        </a>
-        <nav aria-label="Main">
-          <a href="/#lessons">Lessons</a>
-          <a href="/policy/" aria-current={isPolicy ? 'page' : undefined}>Content policy</a>
-        </nav>
-        <LoginButton />
-      </div>
-    </header>
+    <a class="skip" href="#main">Skip to the page</a>
+    <slot name="header">{header && <Header />}</slot>
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <footer>
-      <div class="wrap foot">
-        <p>Lessons are CC BY-SA 4.0 and the code is Apache-2.0.</p>
-        <a href="https://github.com/eschmechel/learnac">GitHub</a>
-      </div>
-    </footer>
+    <slot name="footer">{footer && <Footer />}</slot>
   </body>
 </html>
-
-<style>
-  .bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.25rem 2rem;
-    padding-block: 0.7rem;
-  }
-
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    min-height: 2.75rem;
-    color: var(--ink);
-    font-size: 1.25rem;
-    font-weight: 700;
-    font-stretch: 112%;
-    text-decoration: none;
-  }
-
-  nav {
-    display: flex;
-    gap: 1.5rem;
-    margin-right: auto;
-  }
-
-  nav a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    color: var(--ink);
-    text-decoration: none;
-  }
-
-  nav a:hover,
-  nav a[aria-current] {
-    text-decoration: underline;
-    text-decoration-thickness: 0.14em;
-  }
-
-  /* On a phone the links drop to their own row, so sign-in stays beside the name. */
-  @media (max-width: 42rem) {
-    .bar {
-      justify-content: space-between;
-    }
-
-    nav {
-      order: 1;
-      flex-basis: 100%;
-    }
-  }
-
-  main:focus {
-    outline: none;
-  }
-
-  footer {
-    border-top: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 0.95rem;
-  }
-
-  .foot {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.5rem 2rem;
-    padding-block: 1.75rem;
-  }
-</style>

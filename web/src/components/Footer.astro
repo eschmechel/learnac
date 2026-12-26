@@ -1,0 +1,130 @@
+---
+// The home page's map carries on as a corridor, and its last wall holds the links.
+// Open to change: this footer isn’t settled yet.
+import { about, contact, footer, licence } from '../words/site';
+import { dotField, person, svg, you, type Point, type Wall } from '../lib/dots';
+
+const width = 2560;
+const height = 120;
+const player: Point = [1160, 75];
+const walls: Wall[] = [
+  [120, 0, 40, 70],
+  [320, 60, 80, 60],
+  [560, 0, 40, 60],
+  [760, 70, 40, 50],
+  [920, 0, 80, 50],
+  [1040, 80, 40, 40],
+  [1240, 0, 40, 70],
+  [1440, 70, 40, 50],
+  [1600, 0, 80, 60],
+  [1840, 70, 40, 50],
+  [2040, 0, 40, 70],
+  [2280, 60, 80, 60],
+];
+const seen: Point[] = [[1350, 98], [1008, 103], [1562, 98], [1086, 34]];
+const hidden: Point[] = [[1318, 36], [820, 23], [716, 100], [1740, 32], [1930, 96], [480, 96], [220, 36]];
+
+const corridor = svg(
+  width,
+  height,
+  dotField({ width, height, walls, player, step: 10, reach: 620, base: 2.4 }) +
+    seen.map((at) => person(at, true, 8)).join('') +
+    hidden.map((at) => person(at, false, 9)).join('') +
+    you(player, 12),
+  '',
+  'xMidYMid slice',
+);
+---
+<footer>
+  <div class="corridor" set:html={corridor} />
+  <div class="wall">
+    <div class="wrap">
+      <div>
+        <a class="brand" href="/">learnac</a>
+        <p>{about}</p>
+      </div>
+      <nav aria-label="Footer">
+        {footer.map(({ name, href }) => <a href={href}>{name}</a>)}
+        <a class="contact" href={`mailto:${contact}`}>{contact}</a>
+      </nav>
+      <p class="licence">{licence}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  footer {
+    margin-top: var(--footer-gap, clamp(3.75rem, 8vw, 7.5rem));
+    background: var(--paper);
+  }
+
+  .corridor :global(svg) {
+    width: 100%;
+    max-width: none;
+    height: 7.5rem;
+  }
+
+  .wall {
+    padding-block: 2.75rem 2.25rem;
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .wall :focus-visible {
+    outline-color: var(--yellow);
+  }
+
+  .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 1.125rem 3.75rem;
+  }
+
+  p {
+    color: var(--on-dark-2);
+    font-size: 1rem;
+  }
+
+  nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: start;
+    gap: 0 1.5rem;
+  }
+
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  nav a:hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  .licence {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 860px) {
+    .corridor :global(svg) {
+      height: 5.625rem;
+    }
+
+    .wrap {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    nav {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .contact {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

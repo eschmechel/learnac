@@ -1,0 +1,67 @@
+---
+// Back and Next, fixed to the bottom of the window.
+interface Props {
+  back: { name: string; href: string };
+  next: { name: string; href: string };
+  /** Leave Next out and say why. The states page shows it, and lessons will use it once answers get marked. */
+  waiting?: string;
+  /** Finishing this page finishes the lesson, so the browser remembers it. */
+  finishes?: string;
+  wide?: boolean;
+}
+const { back, next, waiting, finishes, wide = false } = Astro.props;
+---
+<div class="next">
+  <div class:list={{ wide }}>
+    <a class="link" href={back.href}>{back.name}</a>
+    {waiting ? <span class="waiting">{waiting}</span> : <a class="btn" href={next.href} data-finishes={finishes}>{next.name}</a>}
+  </div>
+</div>
+
+<script>
+  import { finish } from '../../scripts/progress';
+  const button = document.querySelector<HTMLElement>('[data-finishes]');
+  button?.addEventListener('click', () => finish(button.dataset.finishes!));
+</script>
+
+<style>
+  .next {
+    position: sticky;
+    bottom: 0;
+    z-index: 8;
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+  }
+
+  .next > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: calc(var(--column) + 2 * var(--gutter));
+    min-height: 4.6875rem;
+    margin: auto;
+    padding: 0.75rem var(--gutter);
+  }
+
+  .next > .wide {
+    max-width: var(--page);
+  }
+
+  .waiting {
+    color: var(--muted);
+    font-size: 1.0625rem;
+  }
+
+  @media (max-width: 860px) {
+    .next > div {
+      min-height: 4.25rem;
+      padding-block: 0.5625rem;
+    }
+
+    .waiting {
+      font-size: 1rem;
+      text-align: right;
+    }
+  }
+</style>

@@ -1,6 +1,7 @@
 ---
-// A page of long-form text inside the shared shell. Used by lessons and by MDX pages.
+// A page that's mostly words. MDX pages use it by putting `layout: ../layouts/Text.astro` at the top.
 import Base from './Base.astro';
+import '../styles/prose.css';
 
 interface Props {
   title?: string;
@@ -8,20 +9,16 @@ interface Props {
   /** MDX pages that set `layout:` pass their frontmatter here. */
   frontmatter?: { title?: string; description?: string };
 }
-
 const { title, description } = Astro.props.frontmatter ?? Astro.props;
 ---
 <Base title={title} description={description}>
-  <div class="wrap page">
-    <slot name="before" />
-    <article class="prose">
-      <slot />
-    </article>
-  </div>
+  <article class="prose">
+    <slot />
+  </article>
 </Base>
 
 <style>
-  .page {
-    padding-block: clamp(2rem, 6vw, 4.5rem);
+  article {
+    padding-block: clamp(2.125rem, 5vw, 4rem) 0;
   }
 </style>

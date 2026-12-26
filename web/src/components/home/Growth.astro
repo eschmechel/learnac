@@ -1,0 +1,204 @@
+---
+// The graph stays put while you scroll past it. Numbers, words and sources are in words/growth.ts.
+import { bans, heading, sets, sources } from '../../words/growth';
+
+const spoken = sets
+  .map((set) => `${set.name}: ${set.stacks.map((stack) => `${stack.name} ${stack.says}`).join(', ')}`)
+  .join('. ');
+---
+<section class="growth" id="growth">
+  <div class="stage wrap">
+    <h2>{heading}</h2>
+    <div class="tabs" role="group" aria-label="What the graph shows">
+      {sets.map((set, i) => <button type="button" aria-current={i === 0 ? 'true' : 'false'}>{set.name}</button>)}
+    </div>
+    <div class="graph">
+      <canvas
+        role="img"
+        aria-label={`Three stacks of plates that change as you scroll. ${spoken}.`}
+        data-sets={JSON.stringify(sets.map((set) => set.stacks))}></canvas>
+    </div>
+    <ol class="texts" role="list">
+      {sets.map((set) => (
+        <li data-text>
+          <p>{set.text}</p>
+          <small>{set.key}</small>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+<div class="notes wrap">
+  <p>{bans}</p>
+  <small>
+    {sources.map((part) => typeof part === 'string' ? part : <a href={part[1]} target="_blank" rel="noopener">{part[0]}</a>)}
+  </small>
+</div>
+
+<script>
+  import { growthGraph } from '../../scripts/growth-graph';
+  const root = document.querySelector<HTMLElement>('#growth');
+  if (root) growthGraph(root);
+</script>
+
+<style>
+  h2 {
+    margin-bottom: 1.5rem;
+    font-size: var(--h2-home);
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .stage {
+    padding-block: 3.75rem;
+  }
+
+  .tabs {
+    margin-bottom: 1.625rem;
+  }
+
+  .texts {
+    display: grid;
+    gap: 1.625rem;
+  }
+
+  .texts p,
+  .notes p {
+    max-width: 40ch;
+    font-size: 1.25rem;
+  }
+
+  .texts small {
+    display: block;
+    max-width: 46ch;
+    margin-top: 0.875rem;
+  }
+
+  /* Without a script there's no graph and nothing for the buttons to do. */
+  .growth:not(.live) :is(.graph, .tabs) {
+    display: none;
+  }
+
+  /* 340vh is how much scrolling the three sets get. */
+  .live {
+    height: 340vh;
+  }
+
+  .live .stage {
+    position: sticky;
+    top: 0;
+    display: grid;
+    grid-template: 1fr auto auto auto 1fr / minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 0 clamp(36px, 6vw, 100px);
+    height: 100vh;
+    height: 100svh;
+    padding-block: 0;
+  }
+
+  .live h2 {
+    grid-area: 2 / 2;
+  }
+
+  .live .tabs {
+    grid-area: 3 / 2;
+  }
+
+  .live .texts {
+    grid-area: 4 / 2;
+  }
+
+  .live .graph {
+    grid-area: 1 / 1 / 6 / 2;
+    align-self: center;
+    height: min(74vh, 600px);
+  }
+
+  canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* All three texts share one spot, and the one that fits the graph shows. */
+  .live .texts li {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 0.25s,
+      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .live .texts li:global(.on) {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.12s;
+  }
+
+  .notes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: 1.25rem clamp(36px, 6vw, 100px);
+    padding-block: 0.625rem clamp(80px, 10vw, 150px);
+  }
+
+  .notes small {
+    line-height: 1.6;
+  }
+
+  @media (max-width: 860px) {
+    .live {
+      height: 320vh;
+    }
+
+    .live .stage {
+      grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr);
+      gap: 0;
+      padding-block: 1.125rem 1.375rem;
+    }
+
+    .live h2 {
+      grid-area: 1 / 1;
+      margin-bottom: 0.75rem;
+      font-size: clamp(26px, 7.7vw, 34px);
+    }
+
+    .live .tabs {
+      grid-area: 2 / 1;
+      margin-bottom: 0.5rem;
+    }
+
+    .live .graph {
+      position: relative;
+      grid-area: 3 / 1;
+      align-self: stretch;
+      height: auto;
+      margin-inline: -6px;
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+    }
+
+    .live .texts {
+      grid-area: 4 / 1;
+      padding-top: 0.625rem;
+    }
+
+    .texts p {
+      font-size: 1.0625rem;
+      line-height: 1.4;
+    }
+
+    .texts small {
+      margin-top: 0.5rem;
+      font-size: 0.875rem;
+      line-height: 1.4;
+    }
+
+    .notes {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: 1.875rem;
+    }
+  }
+</style>

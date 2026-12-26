@@ -1,0 +1,22 @@
+---
+// Where the last step of a lab goes. Only labs with `ready: true` in content/units.yaml get one, so nobody can
+// read "Passed" for a lab that doesn't exist. The states page shows how it looks.
+import Passed from '../../../components/lab/Passed.astro';
+import Bar from '../../../components/lesson/Bar.astro';
+import Base from '../../../layouts/Base.astro';
+import { chapters, type Chapter } from '../../../lib/course';
+
+export const getStaticPaths = () =>
+  chapters
+    .filter(({ lab }) => lab.ready)
+    .map((chapter) => ({ params: { chapter: chapter.id }, props: { chapter } }));
+
+interface Props {
+  chapter: Chapter;
+}
+const { chapter } = Astro.props;
+---
+<Base title={`Passed: ${chapter.lab.name}`} header={false} footer={false} hidden>
+  <Bar slot="header" chapter={chapter} kind="lab" />
+  <Passed chapter={chapter} />
+</Base>

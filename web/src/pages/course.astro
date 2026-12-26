@@ -1,0 +1,257 @@
+---
+// Every unit and chapter in order. The page is built for a first visit, and scripts/course.ts fills in the rest.
+import Stop from '../components/course/Stop.astro';
+import Later from '../components/Later.astro';
+import Mark from '../components/Mark.astro';
+import Base from '../layouts/Base.astro';
+import { chapters, lessonHref, units } from '../lib/course';
+import { course as words } from '../words/pages';
+
+const [first] = chapters;
+---
+<Base title="Course" description={words.line}>
+  <div id="course">
+    <section class="wrap top">
+      <div>
+        <h1>{words.heading}</h1>
+        <p class="lead" data-first-visit>{words.line}</p>
+        <p class="lead" data-returning hidden>
+          <b data-count></b><span class="when-out">, in this browser. <a href="/signup/">Sign up to save it everywhere</a></span>
+        </p>
+        <a class="link" href="/quiz/level/">{words.level}</a>
+      </div>
+      <div class="path" aria-hidden="true">
+        {units.map((unit) => (
+          <span>
+            {unit.chapters.flatMap((chapter) => [
+              <i data-mark-for={chapter.id}><Mark size={44} state={chapter === first ? 'here' : 'ahead'} /></i>,
+              <Mark size={44} />,
+            ])}
+          </span>
+        ))}
+      </div>
+    </section>
+
+    <div class="wrap units">
+      {units.map((unit, i) => (
+        <details class:list={['unit', { current: i === 0 }]} open={i === 0} id={unit.id} data-unit>
+          <summary>
+            <h2>{unit.name}</h2>
+            <span class="marks" aria-hidden="true">
+              {unit.chapters.flatMap((chapter) => [
+                <i data-mark-for={chapter.id}><Mark size={22} state={chapter === first ? 'here' : 'ahead'} /></i>,
+                <Mark size={22} />,
+              ])}
+            </span>
+          </summary>
+          <p class="lead">{unit.line}</p>
+          <ol role="list">
+            {unit.chapters.flatMap((chapter) => [
+              <Stop chapter={chapter} kind="lesson" state={chapter === first ? 'here' : 'ahead'} first={chapter === first} />,
+              <Stop chapter={chapter} kind="lab" state="ahead" />,
+            ])}
+          </ol>
+          <div class="end">
+            {unit.more && <p>{words.more}: {unit.more}.</p>}
+            {i > 0 && <a class="link" href={`/quiz/${unit.id}/`}>{words.skip}</a>}
+          </div>
+        </details>
+      ))}
+    </div>
+
+    <section class="wrap block when-out">
+      <h2>{words.need.heading}</h2>
+      <dl>
+        <div><dt>{words.need.lessons[0]}</dt><dd>{words.need.lessons[1]}</dd></div>
+        <div>
+          <dt>{words.need.labs[0]}</dt>
+          <dd>{words.need.labs[1]} <a class="wide-only" href="/get-ready/">Get your PC ready</a></dd>
+        </div>
+        <div><dt>{words.need.coding[0]}</dt><dd>{words.need.coding[1]}</dd></div>
+      </dl>
+    </section>
+
+    <section class="wrap block"><Later heading={words.later} /></section>
+    <div class="go phone-only"><a class="btn" href={lessonHref(first!)} data-go>Start lesson 1</a></div>
+  </div>
+</Base>
+
+<script>
+  import { course } from '../scripts/course';
+  const root = document.querySelector<HTMLElement>('#course');
+  if (root) course(root);
+</script>
+
+<style>
+  /* Nobody who's been here before should see the first-visit version flash past. */
+  :global(html[data-been-here]) #course:not([data-ready]) {
+    visibility: hidden;
+  }
+
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 1.5rem 3.125rem;
+    padding-block: clamp(1.5rem, 4vw, 3.5rem) clamp(1.75rem, 4vw, 3.125rem);
+  }
+
+  h1 {
+    margin-bottom: 1rem;
+    font-size: clamp(3.25rem, 8vw, 6.5rem);
+  }
+
+  .path {
+    display: flex;
+    gap: 1.875rem;
+    padding-bottom: 6px;
+  }
+
+  .path span:not(.mark) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    width: 100px;
+  }
+
+  .path i,
+  .marks i {
+    display: grid;
+  }
+
+  .unit {
+    margin-top: 0.75rem;
+    border-radius: var(--radius);
+    background: var(--warm);
+  }
+
+  .current {
+    background: var(--yellow-soft);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem 1.5rem;
+    min-height: 4.875rem;
+    padding: 1.375rem clamp(20px, 3vw, 36px);
+  }
+
+  summary h2 {
+    flex: 1;
+  }
+
+  summary::after {
+    content: '';
+    width: 11px;
+    height: 11px;
+    border: solid var(--ink);
+    border-width: 0 3px 3px 0;
+    transform: rotate(45deg) translate(-3px, -3px);
+    transition: transform 0.18s;
+  }
+
+  [open] > summary::after {
+    transform: rotate(225deg) translate(-2px, -2px);
+  }
+
+  .marks {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  [open] .marks {
+    display: none;
+  }
+
+  .unit > .lead {
+    padding-inline: clamp(20px, 3vw, 36px);
+  }
+
+  .current > .lead {
+    color: var(--ink);
+  }
+
+  .unit ol {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2.125rem 1.125rem;
+    padding: 2.125rem clamp(20px, 3vw, 36px) 0.625rem;
+  }
+
+  .end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1.875rem;
+    padding: 1.125rem clamp(20px, 3vw, 36px) 1.5rem;
+    color: #5b5248;
+    font-size: 1rem;
+  }
+
+  .end .link {
+    color: var(--ink);
+  }
+
+  .block {
+    padding-top: clamp(3.125rem, 6vw, 5.625rem);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem 2.5rem;
+    margin-top: 1.25rem;
+  }
+
+  dt {
+    font-weight: 700;
+  }
+
+  dd {
+    color: var(--text-2);
+  }
+
+  .go {
+    position: sticky;
+    bottom: 0;
+    z-index: 6;
+    margin-top: 2rem;
+    padding: 0.625rem 1rem;
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+  }
+
+  .go .btn {
+    width: 100%;
+  }
+
+  @media (max-width: 1100px) {
+    .path {
+      display: none;
+    }
+
+    .top {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 860px) {
+    summary {
+      gap: 0.75rem;
+      min-height: 4.25rem;
+      padding-block: 1rem;
+    }
+
+    .unit ol {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      padding-top: 1.25rem;
+    }
+
+    dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,90 @@
+---
+// One page per step. The text and the question come from content/<unit>/<chapter>/<step>.mdx.
+import { render } from 'astro:content';
+import Bar from '../../../../components/lesson/Bar.astro';
+import ChapterDone from '../../../../components/lesson/ChapterDone.astro';
+import Next from '../../../../components/lesson/Next.astro';
+import Question from '../../../../components/lesson/Question.astro';
+import AccuracyDots from '../../../../components/pictures/AccuracyDots.astro';
+import Message from '../../../../components/pictures/Message.astro';
+import MoveMap from '../../../../components/pictures/MoveMap.astro';
+import ReactionDots from '../../../../components/pictures/ReactionDots.astro';
+import SightMap from '../../../../components/pictures/SightMap.astro';
+import Base from '../../../../layouts/Base.astro';
+import { chapters, labHref, lessonHref, type Chapter } from '../../../../lib/course';
+import '../../../../styles/prose.css';
+
+export const getStaticPaths = () =>
+  chapters.flatMap((chapter) =>
+    chapter.steps.map((_, i) => ({
+      params: { unit: chapter.unit, chapter: chapter.id, step: i ? String(i + 1) : undefined },
+      props: { chapter, step: i + 1 },
+    })),
+  );
+
+interface Props {
+  chapter: Chapter;
+  step: number;
+}
+const { chapter, step } = Astro.props;
+const { data, ...entry } = chapter.steps[step - 1]!;
+const { Content } = await render({ data, ...entry });
+
+const index = chapters.indexOf(chapter);
+const before = chapters[index - 1];
+const last = step === chapter.steps.length;
+const back = step > 1 ? lessonHref(chapter, step - 1) : index ? '/course/' : '/';
+const next = last ? { name: 'Next: the lab', href: labHref(chapter) } : { name: 'Next step', href: lessonHref(chapter, step + 1) };
+---
+<Base title={`${data.title}, ${chapter.name}`} header={false} footer={false}>
+  <Bar slot="header" chapter={chapter} kind="lesson" step={step} steps={chapter.steps.length} />
+  <article class="prose lesson">
+    <h1>{data.title}</h1>
+    {data.draft && <p class="not-yet">Draft. The words on this page are stand-ins.</p>}
+    <Content components={{ AccuracyDots, Message, MoveMap, ReactionDots, SightMap }} />
+    {data.question && <Question {...data.question} />}
+    {last && index === 0 && (
+      <section class="end when-out">
+        <h2>First lesson done</h2>
+        {/* WORDING (Elliott): the first time the site asks for an account. */}
+        <p>Sign up and your place is saved on every device. The lessons stay open either way.</p>
+        <a class="btn" href="/signup/">Sign up with GitHub</a>
+        <p class="wide-only">
+          The lab after this needs a PC with Go on it. <a href="/get-ready/">Get your PC ready</a> and it’ll be set by the time you are.
+        </p>
+        <p class="phone-only">The lab after this needs a PC. Sign up here and your PC picks up where you left off.</p>
+      </section>
+    )}
+  </article>
+  {step === 1 && before && <ChapterDone chapter={before} />}
+  <Next slot="footer" back={{ name: 'Back', href: back }} next={next} finishes={last ? chapter.id : undefined} />
+</Base>
+
+<style>
+  .lesson {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: clamp(2.125rem, 5vw, 4rem) 4.375rem;
+  }
+
+  h1 {
+    font-size: clamp(2.125rem, 4.4vw, 3.375rem);
+  }
+
+  /* The first paragraphs of a step are the ones to read before the picture. */
+  .lesson > :global(p:not([class])) {
+    max-width: 58ch;
+    color: var(--text-2);
+    font-size: var(--text-lead);
+    line-height: 1.42;
+  }
+
+  .end {
+    display: grid;
+    justify-items: start;
+    gap: 0.875rem;
+    padding: clamp(1.375rem, 3vw, 2.125rem);
+    border-radius: var(--radius);
+    background: var(--warm);
+  }
+</style>

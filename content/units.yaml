@@ -1,0 +1,129 @@
+# Units, chapters and labs. The home page, course page, labs list, lesson bar and quizzes all read this file.
+#
+# WORDING (Elliott): every name, line, time and number here is a stand-in for yours.
+# A chapter's `id` is its address, and its lesson lives in content/<unit id>/<chapter id>/. Renaming one breaks links to it.
+# Set `ready: true` on a lab once it works. Until then its pages say it isn't ready.
+
+- id: server-authority
+  order: 1
+  name: Server authority
+  line: The player’s game says what happened. The server works out if it could have.
+  more: moves, clocks and shots
+  chapters:
+    - id: who-decides
+      name: Who decides?
+      minutes: 10
+      lab:
+        name: Fix a server that believes everyone
+        minutes: 45
+        need: Go, learnac tool
+        goal: make the server work out position, damage and ammo for itself.
+        task: Three handlers in this file take the player’s word for something. Find them, and make the server work those values out.
+        passed: Every forged request stopped, and all the honest ones still got through.
+        hints: [Hint 1, Hint 2, Solution]
+        server: { command: who-decides, file: the/file/to/edit.go, things: requests, honest: 28, forged: 12 }
+
+    - id: check-every-request
+      name: Check every request
+      minutes: 10
+      lab:
+        name: Break the shop, then fix it
+        minutes: 45
+        need: Go, learnac tool
+        goal: make the shop refuse a purchase that shouldn’t happen.
+        task: The shop says yes to purchases it should refuse. Find out which, and make it say no.
+        passed: Every bad purchase refused, and nobody honest lost a coin.
+        hints: [Hint 1, Hint 2, Solution]
+        server: { command: shop, file: the/file/to/edit.go, things: purchases, honest: 24, forged: 16 }
+
+- id: fog-of-war
+  order: 2
+  name: Fog of war
+  line: Never send a player something they can’t see, and a wallhack has nothing to show.
+  more: corners, lag and what still leaks
+  chapters:
+    - id: what-the-server-gives-away
+      name: What the server gives away
+      minutes: 10
+      lab:
+        name: Count what leaked
+        minutes: 40
+        need: learnac tool, 3 MB file
+        goal: count how often the server sent someone who was behind a wall.
+        task: This is everything one player’s game was sent in a match. Use any language you like to read it.
+        passed: That’s how much a wallhack would have had to work with.
+        hints: [Hint 1, Hint 2, Solution]
+        file: { download: Download the recording, size: 3 MB, number: Ticks where a hidden player was sent }
+
+    - id: line-of-sight
+      name: Line of sight
+      minutes: 10
+      lab:
+        name: Build the filter
+        minutes: 60
+        need: learnac tool, 3 MB file
+        goal: send each player only the people they can see.
+        task: Write the filter, then run it on the recording. The check uses a map you haven’t seen.
+        passed: Nobody in sight went missing, and the people behind walls stayed there.
+        hints: [Hint 1, Hint 2, Solution]
+        file:
+          download: Download the map and a recording
+          size: 3 MB
+          checks:
+            - { name: The hidden map, command: learnac check line-of-sight }
+
+- id: telemetry
+  order: 3
+  name: Telemetry
+  line: Log what players do, then look for what a person wouldn’t.
+  more: what to log, aim, and putting a name to a score
+  chapters:
+    - id: what-normal-looks-like
+      name: What normal looks like
+      minutes: 10
+      lab:
+        name: Find a fair baseline
+        minutes: 60
+        need: learnac tool, 19.9 MB file
+        goal: work out what an ordinary player looks like before you judge anyone.
+        task: Three exercises on the same data, each with its own check.
+        passed: You’ve got a baseline that new players and veterans both fit.
+        hints: [Hint 1, Hint 2, Solution]
+        file:
+          download: Download the match data
+          size: 19.9 MB
+          checks:
+            - { name: 'Accuracy, and enough shots to trust it', command: learnac check accuracy }
+            - { name: What is normal?, command: learnac check normal }
+            - { name: Compare like with like, command: learnac check like-with-like }
+
+    - id: hands-and-reactions
+      name: Hands and reactions
+      minutes: 10
+      lab:
+        name: Time the reactions
+        minutes: 60
+        need: learnac tool, 19.9 MB file
+        goal: find the players whose timing no person could keep up.
+        task: Three more exercises. It’s the same file as the last lab, so skip the download if you still have it.
+        passed: You found them by how steady they were.
+        hints: [Hint 1, Hint 2, Solution]
+        file:
+          download: Download the match data
+          size: 19.9 MB
+          checks:
+            - { name: From first sight to first hit, command: learnac check first-hit }
+            - { name: People are inconsistent, command: learnac check spread }
+            - { name: 'Hands: flick speed and trigger delay', command: learnac check hands }
+
+# Coming after launch. Give one a `line` and some `chapters` and it moves up to the course on its own.
+- { id: bans-and-trust, order: 4, name: Bans and trust }
+- { id: bots-and-macros, order: 5, name: Bots and macros }
+- { id: signatures, order: 6, name: Signatures }
+- { id: client-integrity, order: 7, name: Client integrity }
+- { id: running-an-anti-cheat, order: 8, name: Running an anti-cheat }
+- { id: kernel-driver, order: 9, name: Kernel driver }
+- { id: machine-learning, order: 10, name: Machine learning }
+- { id: trusting-the-machine, order: 11, name: Trusting the machine }
+- { id: replays-and-records, order: 12, name: Replays and records }
+- { id: capstone, order: 13, name: 'Capstone: build an anti-cheat', capstone: true }

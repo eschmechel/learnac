@@ -1,0 +1,29 @@
+---
+// The box over the leaderboard: one line about you, and one thing to press.
+interface Props {
+  strong: string;
+  text: string;
+}
+---
+<div class="board-note">
+  <p><b>{Astro.props.strong}</b> {Astro.props.text}</p>
+  <slot />
+</div>
+
+<style>
+  .board-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-top: 0.625rem;
+    padding: 1.125rem 1.5rem;
+    border-radius: 1.5rem;
+    background: #443b33;
+  }
+
+  p {
+    flex: 1 1 300px;
+  }
+</style>

@@ -1,0 +1,268 @@
+---
+// The lab pages. A lab that runs a server has three steps, and one that works on a file has a single page.
+// Everything about one lab is in content/units.yaml. There's no lab behind these pages yet.
+import Command from '../../../components/lab/Command.astro';
+import Fold from '../../../components/lab/Fold.astro';
+import Judged from '../../../components/lab/Judged.astro';
+import Layout from '../../../components/lab/Layout.astro';
+import Said from '../../../components/lab/Said.astro';
+import Terminal from '../../../components/lab/Terminal.astro';
+import Trouble from '../../../components/lab/Trouble.astro';
+import Bar from '../../../components/lesson/Bar.astro';
+import Next from '../../../components/lesson/Next.astro';
+import Mark from '../../../components/Mark.astro';
+import Base from '../../../layouts/Base.astro';
+import { chapters, labHref, labSteps, lessonHref, nextChapter, type Chapter } from '../../../lib/course';
+import { lab as words } from '../../../words/labs';
+
+export const getStaticPaths = () =>
+  chapters.flatMap((chapter) =>
+    Array.from({ length: labSteps(chapter) }, (_, i) => ({
+      params: { chapter: chapter.id, step: i ? String(i + 1) : undefined },
+      props: { chapter, step: i + 1 },
+    })),
+  );
+
+interface Props {
+  chapter: Chapter;
+  step: number;
+}
+const { chapter, step } = Astro.props;
+const { lab } = chapter;
+const { server, file } = lab;
+const steps = labSteps(chapter);
+const last = step === steps;
+const following = nextChapter(chapter);
+const check = server && `learnac check ${server.command}`;
+
+const back = step > 1 ? labHref(chapter, step - 1) : lessonHref(chapter, chapter.steps.length);
+const onward = following ? { name: `Next: ${following.name}`, href: `${lessonHref(following)}#chapter-done` } : { name: 'Back to the course', href: '/course/' };
+const next = !last
+  ? { name: 'Next step', href: labHref(chapter, step + 1) }
+  : lab.ready
+    ? { name: 'Finish the lab', href: `${labHref(chapter)}passed/` }
+    : onward;
+---
+<Base title={lab.name} header={false} footer={false}>
+  <Bar slot="header" chapter={chapter} kind="lab" step={step} steps={steps} />
+
+  <Layout chapter={chapter} heading={lab.name} brief={step === 1}>
+    {step === 1 && (
+      <>
+        <h1>{lab.name}</h1>
+        {!lab.ready && <p class="not-yet">{words.notReady}</p>}
+        <p class="lead"><b>Goal:</b> {lab.goal}</p>
+        <dl class="facts">
+          <div><dt>Time</dt><dd>{lab.minutes} min</dd></div>
+          <div><dt>You need</dt><dd>{lab.need}</dd></div>
+        </dl>
+      </>
+    )}
+
+    {server && step === 1 && (
+      <>
+        <h2>{words.steps.start.heading}</h2>
+        <Command text={`learnac get ${server.command}`} />
+        <Command text="learnac start" />
+        <Said answers={[['ok', '“server ready”'], ['bad', 'Something else']]} />
+      </>
+    )}
+    {server && step === 1 && (
+      <Fragment slot="side">
+        <div data-said="none" class="full"><Terminal lines={['learnac start']} /></div>
+        <div data-said="ok" class="full" hidden>
+          <Terminal lines={['learnac start', { pass: 'server ready' }]}><small>{words.steps.start.running}</small></Terminal>
+        </div>
+        <div data-said="bad" class="full" hidden>
+          <Terminal lines={['learnac start', { fail: 'no answer on port 7777' }]} />
+          <Trouble heading={words.trouble.heading}>
+            <ol>{words.trouble.list.map((fix) => <li>{fix}</li>)}</ol>
+            <p><a href="/get-ready/">Get your PC ready</a></p>
+          </Trouble>
+        </div>
+        <p class="muted">{words.sandbox} <a href="/policy/">The rules</a></p>
+      </Fragment>
+    )}
+
+    {server && step === 2 && (
+      <>
+        <h1>{words.steps.fail.heading}</h1>
+        {!lab.ready && <p class="not-yet">{words.notReady}</p>}
+        <p class="lead">{words.steps.fail.text}</p>
+        <Command text={check!} />
+        <Said answers={[['no', `FAILED: 0 of ${server.forged} forged ${server.things} stopped`], ['bad', 'couldn’t reach your server']]} />
+        <Fold name={words.connect.name}><p>{words.connect.text}</p></Fold>
+      </>
+    )}
+    {server && step === 2 && (
+      <Fragment slot="side">
+        <div data-said="none" class="full"><Terminal lines={[check!]} /></div>
+        <div data-said="no" class="full" hidden>
+          <Terminal lines={[check!, { fail: 'FAILED' }]}><Judged {...server} fixed={false} /></Terminal>
+          <p>{words.steps.fail.after}</p>
+        </div>
+        <div data-said="bad" class="full" hidden>
+          <Terminal lines={[check!, { fail: 'couldn’t reach your server' }]} />
+          <Trouble heading={words.setup.heading}><p>{words.setup.text} <a href={labHref(chapter)}>Back to starting it</a></p></Trouble>
+        </div>
+      </Fragment>
+    )}
+
+    {server && step === 3 && (
+      <>
+        <h1>{words.steps.pass.heading}</h1>
+        {!lab.ready && <p class="not-yet">{words.notReady}</p>}
+        <p class="lead">{lab.task}</p>
+        <Command text={server.file} file />
+        <Command text={check!} />
+        <Said answers={[['ok', 'PASSED'], ['no', 'FAILED'], ['bad', 'couldn’t reach your server']]} />
+      </>
+    )}
+    {server && step === 3 && (
+      <Fragment slot="side">
+        <div data-said="none" class="full"><Terminal lines={[check!]}><small>{words.steps.pass.before}</small></Terminal></div>
+        <div data-said="ok" class="full" hidden><Terminal lines={[check!, { pass: 'PASSED' }]}><Judged {...server} fixed /></Terminal></div>
+        <div data-said="no" class="full" hidden>
+          <Terminal lines={[check!, { fail: 'FAILED' }]}><Judged {...server} fixed={false} /></Terminal>
+          <p><b>Not yet.</b> {words.steps.pass.failed}</p>
+        </div>
+        <div data-said="bad" class="full" hidden>
+          <Terminal lines={[check!, { fail: 'couldn’t reach your server' }]} />
+          <Trouble heading={words.setup.heading}><p>{words.setup.text}</p></Trouble>
+        </div>
+        <div class="full">{lab.hints.map((hint) => <Fold name={hint}><p>{words.hint}</p></Fold>)}</div>
+      </Fragment>
+    )}
+
+    {file && (
+      <>
+        <button type="button" class="btn btn-outline" aria-disabled={lab.ready ? undefined : 'true'}>{file.download}, {file.size}</button>
+        <p>{lab.task}</p>
+        <div class="full">{lab.hints.map((hint) => <Fold name={hint}><p>{words.hint}</p></Fold>)}</div>
+      </>
+    )}
+    {file && (
+      <Fragment slot="side">
+        {file.number ? (
+          <form class="number" onsubmit="return false">
+            <label for="number">{file.number}</label>
+            <div>
+              <input id="number" inputmode="numeric" autocomplete="off" />
+              <button class="btn" type="submit" aria-disabled="true">Check it</button>
+            </div>
+            {!lab.ready && <p class="muted">Checking a number isn’t built yet.</p>}
+          </form>
+        ) : (
+          <ol class="checks" role="list">
+            {file.checks.map((one, i) => (
+              <li>
+                <Mark size={32} state={i === 0 ? 'here' : 'ahead'} />
+                <div>
+                  <h2>{one.name}</h2>
+                  <Command text={one.command} />
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+        <Fold name={words.connect.name}><p>{words.connect.text}</p></Fold>
+        <p class="muted">{words.sandbox} <a href="/policy/">The rules</a></p>
+      </Fragment>
+    )}
+
+    {step === 1 && following && <a class="link" href={`${lessonHref(following)}#lab-later`}>Skip this lab for now</a>}
+
+    <Fragment slot="phone">
+      {!lab.ready && <p class="not-yet">{words.notReady}</p>}
+      <p class="lead"><b>Goal:</b> {lab.goal}</p>
+    </Fragment>
+  </Layout>
+
+  <div slot="footer" class:list={{ 'wide-only': step === 1 }} style="display: contents">
+    <Next back={{ name: 'Back', href: back }} next={next} wide />
+  </div>
+</Base>
+
+<style>
+  .full {
+    display: grid;
+    gap: 1.125rem;
+    width: 100%;
+  }
+
+  .full:not([data-said]) {
+    gap: 0;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2.125rem;
+  }
+
+  dt {
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+
+  dd {
+    font-weight: 600;
+  }
+
+  .number {
+    display: grid;
+    gap: 0.875rem;
+    width: 100%;
+    padding: 1.75rem;
+    border-radius: var(--radius);
+    background: var(--warm);
+  }
+
+  .number label {
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .number div {
+    display: flex;
+    gap: 0.625rem;
+  }
+
+  .number input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 3.625rem;
+    padding: 0 1.25rem;
+    border: 2px solid var(--ink);
+    border-radius: 18px;
+    background: var(--paper);
+    font-size: 1.625rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .checks {
+    display: grid;
+    gap: 1.625rem;
+    width: 100%;
+  }
+
+  .checks li {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .checks li > div {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .checks h2 {
+    font-size: 1.3125rem;
+    line-height: 1.5;
+  }
+</style>

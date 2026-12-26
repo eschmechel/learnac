@@ -1,0 +1,88 @@
+---
+// Two columns on a PC: what to do on the left, what your terminal shows on the right. On a phone the first step
+// is a short brief, since labs need a PC.
+import { lessonHref, nextChapter, type Chapter } from '../../lib/course';
+import { lab as words } from '../../words/labs';
+
+interface Props {
+  chapter: Chapter;
+  /** The page's name, for the phone version. */
+  heading: string;
+  /** Shows the "you'll need a PC" brief in place of the steps on a phone. */
+  brief?: boolean;
+}
+const { chapter, heading, brief = false } = Astro.props;
+const next = nextChapter(chapter);
+---
+<div class="wrap lab">
+  {brief && (
+    <div class="phone-only">
+      <h1>{heading}</h1>
+      <section class="brief">
+        <h2>{words.phone.heading}</h2>
+        <p class="when-out">{words.phone.text}</p>
+        <a class="btn when-out" href="/signup/">Sign up with GitHub</a>
+        <p>{words.phone.after}</p>
+        {next && <a class="link" href={`${lessonHref(next)}#lab-later`}>Next: {next.name}</a>}
+      </section>
+      <slot name="phone" />
+    </div>
+  )}
+  <div class:list={['column', { 'wide-only': brief }]}><slot /></div>
+  <div class:list={['column', 'side', { 'wide-only': brief }]}><slot name="side" /></div>
+</div>
+
+<style>
+  .lab {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1.875rem clamp(30px, 5vw, 80px);
+    padding-block: clamp(1.875rem, 4vw, 3.75rem) 3.75rem;
+  }
+
+  .column {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 1.125rem;
+  }
+
+  .column :global(> *) {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .side {
+    position: sticky;
+    top: 6rem;
+  }
+
+  .lab :global(h1) {
+    font-size: clamp(2.125rem, 4vw, 3.25rem);
+  }
+
+  .phone-only {
+    display: grid;
+    gap: 1.125rem;
+  }
+
+  .brief {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    background: var(--yellow-soft);
+  }
+
+  @media (max-width: 860px) {
+    .lab {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .side {
+      position: static;
+    }
+  }
+</style>

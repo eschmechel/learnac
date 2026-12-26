@@ -1,177 +1,35 @@
 ---
-// Every sentence here is lifted from the content policy or the README, so none of it is new copy.
-// WORDING (Elliott): the spots marked below are yours to rewrite or fill in.
-import { getCollection } from 'astro:content';
-import FogMap from '../components/FogMap.astro';
+// The home page. Each section is a file in components/home, and the words are in words/home.ts and words/growth.ts.
+// To drop a section, delete its line here.
+import Account from '../components/home/Account.astro';
+import Board from '../components/home/Board.astro';
+import Checks from '../components/home/Checks.astro';
+import Growth from '../components/home/Growth.astro';
+import Hero from '../components/home/Hero.astro';
+import Questions from '../components/home/Questions.astro';
+import UnitCode from '../components/home/UnitCode.astro';
 import Base from '../layouts/Base.astro';
-
-const lessons = (await getCollection('lessons')).sort((a, b) => a.data.order - b.data.order);
-const [first] = lessons;
 ---
-<Base description="Free blue-team anti-cheat learning platform.">
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div class="intro">
-        {/* WORDING (Elliott): headline and intro. Both are from the content policy for now. */}
-        <h1>learnac teaches anti-cheat from the defender’s side.</h1>
-        <p>
-          Some lessons show how a cheat works, because you can’t write a detector for something you’ve never seen.
-          That’s the only reason cheats show up here.
-        </p>
-        {first && <a class="start" href={`/lessons/${first.id}/`}>{first.data.title}</a>}
-      </div>
-      <div class="map"><FogMap /></div>
-    </div>
-  </section>
-
-  <section class="wrap block" id="lessons">
-    <h2>Lessons</h2>
-    {/* WORDING (Elliott): a one-line summary per lesson would go here. It needs a `description` field in
-        web/src/content.config.ts and in each lesson's frontmatter. */}
-    <ol class="lessons">
-      {lessons.map((lesson) => (
-        <li>
-          <a href={`/lessons/${lesson.id}/`}>{lesson.data.title}</a>
-          <span>{lesson.data.track}</span>
-        </li>
-      ))}
-    </ol>
-  </section>
-
-  <section class="rule">
-    <div class="wrap block">
-      <h2>The sandbox rule</h2>
-      <div class="rule-text">
-        <p>
-          Every lab runs against a target you own. Usually that’s an open-source game or a graybox project built for the
-          lab, sometimes an old build. You run it on your own machine or in a VM.
-        </p>
-        <p>No lab touches a live game or anyone else’s computer.</p>
-        <p><a href="/policy/">Read the content policy</a></p>
-      </div>
-    </div>
-  </section>
+<Base>
+  <Hero />
+  <Growth />
+  <Checks />
+  <UnitCode />
+  <Board />
+  <Questions />
+  <Account />
 </Base>
 
-<style>
-  .hero {
-    --focus: #ffffff;
-    background: var(--band);
-    color: var(--on-band);
-    overflow: clip;
-  }
+<script>
+  import { pauseButtons } from '../scripts/motion';
+  pauseButtons();
+</script>
 
-  .hero-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(2rem, 5vw, 4.5rem);
-  }
-
-  .intro {
-    padding-block: clamp(2.5rem, 7vw, 6rem);
-  }
-
-  .intro p {
-    margin-top: 1.4rem;
-    max-width: 34rem;
-    font-size: 1.15rem;
-    line-height: 1.6;
-  }
-
-  .start {
-    display: inline-flex;
-    align-items: center;
-    min-height: 3rem;
-    margin-top: 2rem;
-    padding: 0.7rem 1.3rem;
-    border-radius: 0.4rem;
-    background: #ffffff;
-    color: #0a2f8a;
-    font-weight: 700;
-    line-height: 1.3;
-    text-decoration: none;
-  }
-
-  .start:hover {
-    text-decoration: underline;
-  }
-
-  /* The map fills the band from the middle of the page to the right edge of the window. */
-  .map {
-    align-self: stretch;
-    margin-right: calc(-1 * max(var(--gutter), (100vw - var(--page)) / 2));
-  }
-
-  .block {
-    padding-block: clamp(2.5rem, 6vw, 4.5rem);
-  }
-
-  .lessons {
-    margin: 1.5rem 0 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--line);
-  }
-
-  .lessons li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.2rem 2rem;
-    padding-block: 1.1rem;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .lessons a {
-    font-size: 1.25rem;
-    font-weight: 600;
-  }
-
-  .lessons span {
-    color: var(--muted);
-  }
-
-  .lessons span::first-letter {
-    text-transform: uppercase;
-  }
-
-  .rule {
-    background: var(--tint);
-  }
-
-  .rule .wrap {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    gap: 1rem clamp(2rem, 5vw, 4.5rem);
-  }
-
-  .rule-text {
-    max-width: var(--measure);
-  }
-
-  .rule-text p + p {
-    margin-top: 1rem;
-  }
-
-  @media (max-width: 48rem) {
-    .hero-grid,
-    .rule .wrap {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .hero-grid {
-      gap: 0;
-    }
-
-    .intro {
-      padding-bottom: 2.25rem;
-    }
-
-    /* Edge to edge on a phone. */
-    .map {
-      margin-inline: calc(-1 * var(--gutter));
-    }
+<style is:global>
+  /* On this page the header sits on top of the map, so its links get a white pill to stay readable. */
+  .site-header {
+    position: relative;
+    z-index: 5;
+    --header-bg: var(--paper);
   }
 </style>

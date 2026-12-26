@@ -1,0 +1,69 @@
+---
+// One dot for every request your server judged. A filled dot is a call it got right.
+interface Props {
+  things: string;
+  honest: number;
+  forged: number;
+  fixed: boolean;
+}
+const { things, honest, forged, fixed } = Astro.props;
+---
+<div class="judged">
+  <p><span>Honest {things}</span><b>{honest} of {honest} let in</b></p>
+  <span class="dots" aria-hidden="true">{Array.from({ length: honest }, () => <i></i>)}</span>
+  <p><span>Forged {things}</span><b class:list={{ missed: !fixed }}>{fixed ? forged : 0} of {forged} stopped</b></p>
+  <span class="dots" aria-hidden="true">{Array.from({ length: forged }, () => <i class:list={{ missed: !fixed }}></i>)}</span>
+</div>
+
+<style>
+  .judged {
+    display: grid;
+    gap: 0.625rem;
+    padding-top: 1.125rem;
+    border-top: 1px solid var(--dark-line);
+  }
+
+  p {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 1.0625rem;
+  }
+
+  b {
+    color: var(--dark-green);
+  }
+
+  b.missed {
+    color: var(--dark-orange);
+  }
+
+  .dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .dots + p {
+    margin-top: 0.5rem;
+  }
+
+  i {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--yellow);
+  }
+
+  i.missed {
+    border: 3px dotted var(--orange);
+    background: none;
+  }
+
+  @media (max-width: 860px) {
+    i {
+      width: 19px;
+      height: 19px;
+    }
+  }
+</style>

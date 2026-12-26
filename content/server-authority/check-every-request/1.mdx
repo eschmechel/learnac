@@ -1,0 +1,21 @@
+---
+title: A strange thing to buy
+draft: true
+question:
+  ask: What’s wrong with this purchase?
+  options: [There’s no item with that name, The amount is below zero, The player can’t afford it]
+---
+
+{/* WORDING (Elliott): stand-in words. Delete `draft: true` above once they’re yours. */}
+
+Your game has a shop. This request came in a second ago, and the player walked away with more coins than they had.
+
+<Message
+  title="What the shop got, and what it did"
+  lines={[
+    ['item', 'potion', '50 coins each'],
+    ['amount', '−3'],
+    ['coins before', '200'],
+    ['coins after', '350'],
+  ]}
+/>

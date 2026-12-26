@@ -1,0 +1,48 @@
+---
+// The dark panel that shows what your terminal says.
+interface Props {
+  /** Lines in order. `pass` is green and `fail` is orange. */
+  lines: (string | { pass: string } | { fail: string })[];
+}
+const { lines } = Astro.props;
+---
+<div class="terminal">
+  <div class="lines">
+    {lines.map((line) =>
+      typeof line === 'string' ? <p>$ {line}</p> : 'pass' in line ? <p class="pass">{line.pass}</p> : <p class="fail">{line.fail}</p>,
+    )}
+  </div>
+  <slot />
+</div>
+
+<style>
+  .terminal {
+    display: grid;
+    align-content: start;
+    gap: 1.125rem;
+    width: 100%;
+    min-height: 11.875rem;
+    padding: 1.5rem 1.625rem;
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: var(--on-dark);
+  }
+
+  .lines {
+    font: 400 1.0625rem/1.75 var(--mono);
+    overflow-wrap: anywhere;
+  }
+
+  .pass {
+    color: var(--dark-green);
+  }
+
+  .fail {
+    color: var(--dark-orange);
+  }
+
+  .terminal :global(small) {
+    color: #c9bfb3;
+    font-size: 1.0625rem;
+  }
+</style>

@@ -1,0 +1,180 @@
+---
+// Everything the site will show once marking, XP and the leaderboard work, side by side. It's here to look at and
+// criticise. Nothing links to it and search engines are told to skip it. Delete this file whenever you like.
+import Board from '../components/Board.astro';
+import BoardNote from '../components/BoardNote.astro';
+import Header from '../components/Header.astro';
+import Judged from '../components/lab/Judged.astro';
+import Passed from '../components/lab/Passed.astro';
+import Terminal from '../components/lab/Terminal.astro';
+import ChapterDone from '../components/lesson/ChapterDone.astro';
+import Next from '../components/lesson/Next.astro';
+import Question from '../components/lesson/Question.astro';
+import Mark from '../components/Mark.astro';
+import Result from '../components/Result.astro';
+import Base from '../layouts/Base.astro';
+import { chapters, units } from '../lib/course';
+import { leaderboard as words } from '../words/leaderboard';
+
+// A made-up question, so nothing here gives away a real answer.
+const sample = { ask: 'A sample question. Which of these is a colour?', options: ['Seven', 'Orange', 'Tuesday'] };
+const again = { ask: 'A similar one. Which of these is a day?', options: ['Yellow', 'Friday', 'Nine'] };
+const [first] = chapters;
+const names: [string, 'loading' | 'failed' | 'empty' | 'one'][] = [
+  ['Names loading', 'loading'],
+  ['Names didn’t load', 'failed'],
+  ['Nobody yet', 'empty'],
+  ['One person', 'one'],
+];
+---
+<Base title="States" hidden>
+  <div class="wrap top">
+    <h1>States</h1>
+    <p class="lead">What pages will show once answers, XP and the leaderboard work. Everything here is a sample, and nothing links to this page.</p>
+  </div>
+
+  <section class="wrap">
+    <h2>Signed-in header</h2>
+    <div class="box flush"><Header sample={{ username: 'your-username', xp: 110 }} /></div>
+  </section>
+
+  <section class="wrap">
+    <h2>Marks</h2>
+    <ul class="marks" role="list">
+      <li><Mark size={56} state="here" />You’re here</li>
+      <li><Mark size={56} state="done" />Done</li>
+      <li><Mark size={56} state="skipped" />Skipped</li>
+      <li><Mark size={56} />Still ahead</li>
+    </ul>
+  </section>
+
+  <section class="wrap">
+    <h2>Questions, signed in</h2>
+    <div class="grid">
+      <div class="box"><h3>Not answered</h3><Question {...sample} worth /></div>
+      <div class="box"><h3>Right first time</h3><Question {...sample} picked={1} right={1} result="right" why="The other two are a number and a day." worth /></div>
+      <div class="box"><h3>Wrong, with another go</h3><Question {...sample} picked={0} result="wrong" why="That’s a number." worth /></div>
+      <div class="box"><h3>Right on the similar one</h3><Question {...again} picked={1} right={1} result="second-right" why="It comes after Thursday." worth second /></div>
+      <div class="box"><h3>Wrong twice</h3><Question {...again} picked={0} right={1} result="wrong-twice" why="That’s a colour. The answer is “Friday”." worth second /></div>
+      <div class="box"><h3>Skipped</h3><Question {...sample} right={1} result="skipped" why="The answer was “Orange”." worth /></div>
+    </div>
+    <h3>Next, before the question’s answered</h3>
+    <div class="box flush still"><Next back={{ name: 'Back', href: '#' }} next={{ name: 'Next step', href: '#' }} waiting="Answer to go on" /></div>
+  </section>
+
+  <section class="wrap">
+    <h2>End of a chapter</h2>
+    <div class="grid">
+      <ChapterDone chapter={first!} sample={{ labDone: true, xp: 110 }} />
+      <ChapterDone chapter={first!} sample={{ labDone: false }} />
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>A lab check, failed and passed</h2>
+    <div class="grid">
+      <Terminal lines={['learnac check who-decides', { fail: 'FAILED' }]}><Judged things="requests" honest={28} forged={12} fixed={false} /></Terminal>
+      <Terminal lines={['learnac check who-decides', { pass: 'PASSED' }]}><Judged things="requests" honest={28} forged={12} fixed /></Terminal>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="wrap">Lab passed, the whole page</h2>
+    <Passed chapter={first!} />
+  </section>
+
+  <section class="wrap">
+    <h2>Quiz result</h2>
+    <Result chapters={units[1]!.chapters} cleared={[units[1]!.chapters[0]!.id]} />
+  </section>
+
+  <section class="board">
+    <div class="wrap">
+      <h2>Leaderboard, on the board</h2>
+      <BoardNote strong="You’re 4th, with 170 XP." text={words.joined.text}><button type="button" class="link">{words.joined.button}</button></BoardNote>
+      <Board you={{ questions: 70, labs: 100 }} />
+      <h2>With XP, not on the board</h2>
+      <BoardNote strong="You have 110 XP this week." text={words.join.text}><button type="button" class="btn btn-yellow">{words.join.button}</button></BoardNote>
+      <h2>No XP yet</h2>
+      <BoardNote {...words.noXp}><a class="btn btn-yellow" href="/course/">Continue</a></BoardNote>
+      {names.map(([name, state]) => [<h2>{name}</h2>, <Board state={state} />])}
+    </div>
+  </section>
+</Base>
+
+<style>
+  section {
+    padding-top: var(--section);
+  }
+
+  .top {
+    padding-top: clamp(1.5rem, 4vw, 3.5rem);
+  }
+
+  .top h1 {
+    margin-bottom: 1rem;
+  }
+
+  h2 {
+    margin-bottom: 1.25rem;
+  }
+
+  section > h3 {
+    margin: 1.5rem 0 0.75rem;
+  }
+
+  .marks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem 2.5rem;
+  }
+
+  .marks li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 600;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: 1.25rem;
+  }
+
+  .box {
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .box h3 {
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  .flush {
+    padding: 0;
+  }
+
+  .still :global(.next) {
+    position: static;
+    border: 0;
+    background: none;
+  }
+
+  .board {
+    margin-top: var(--section);
+    padding-block: var(--section);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .board h2:not(:first-child) {
+    margin-top: 3.5rem;
+  }
+
+  .board :global(:focus-visible) {
+    outline-color: var(--yellow);
+  }
+</style>

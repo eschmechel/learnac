@@ -1,0 +1,66 @@
+---
+// Units that aren't out yet, each a dotted ring. The list comes from content/units.yaml.
+import { later } from '../lib/course';
+interface Props {
+  heading: string;
+}
+const { heading } = Astro.props;
+---
+<h2 class="later-heading">{heading}</h2>
+<ol role="list">
+  {later.map((unit) => (
+    <li><b>{unit.capstone ? '' : unit.order}</b>{unit.name}</li>
+  ))}
+</ol>
+
+<style>
+  .later-heading {
+    font-size: var(--later-heading, var(--h2));
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 0.75rem 1.5rem;
+    margin-top: 1.125rem;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 3.25rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  b {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    border: 3px dotted #9a9187;
+    border-radius: 50%;
+    background: var(--paper);
+  }
+
+  @media (max-width: 860px) {
+    ol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem 0.875rem;
+    }
+
+    li {
+      gap: 0.625rem;
+      font-size: 1rem;
+    }
+
+    b {
+      width: 44px;
+      height: 44px;
+    }
+  }
+</style>

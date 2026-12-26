@@ -1,0 +1,50 @@
+---
+// How a quiz ends: which chapters are skipped and where to start.
+import type { Chapter } from '../lib/course';
+import Mark from './Mark.astro';
+
+interface Props {
+  chapters: Chapter[];
+  /** Ids of the chapters cleared. */
+  cleared: string[];
+}
+const { chapters, cleared } = Astro.props;
+const start = chapters.find(({ id }) => !cleared.includes(id));
+---
+<ol role="list">
+  {chapters.map((chapter) => {
+    const skipped = cleared.includes(chapter.id);
+    return (
+      <li>
+        <Mark size={40} state={skipped ? 'skipped' : chapter === start ? 'here' : 'ahead'} />
+        <b>{chapter.name}</b>
+        <span>{skipped ? 'Skipped' : chapter === start ? 'Start here' : ''}</span>
+      </li>
+    );
+  })}
+</ol>
+
+<style>
+  li {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 4.125rem;
+    border-top: 1px solid var(--line);
+  }
+
+  li:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  b {
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+
+  span:last-child {
+    color: var(--muted);
+    font-weight: 600;
+  }
+</style>

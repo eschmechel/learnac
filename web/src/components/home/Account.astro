@@ -1,0 +1,31 @@
+---
+// The last ask before the footer. People who are signed in don't see it.
+import { account } from '../../words/home';
+---
+<section class="wrap">
+  <h2>{account.heading}</h2>
+  <p>{account.line}</p>
+  <a class="btn" href="/signup/">{account.button}</a>
+</section>
+
+<style>
+  section {
+    padding-block: 2.5rem 1.875rem;
+    text-align: center;
+  }
+
+  :global(html[data-signed-in]) section {
+    display: none;
+  }
+
+  h2 {
+    font-size: var(--h2-home);
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  p {
+    max-width: 44ch;
+    margin: 1rem auto 1.5rem;
+  }
+</style>

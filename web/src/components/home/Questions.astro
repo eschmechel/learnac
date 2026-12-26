@@ -1,0 +1,83 @@
+---
+import { questions } from '../../words/home';
+---
+<section class="wrap">
+  <h2>{questions.heading}</h2>
+  <div>
+    {questions.list.map(({ ask, answer, link }, i) => (
+      <details open={i === 0}>
+        <summary>{ask}</summary>
+        <p>{answer} {link && <a href={link.href}>{link.name}</a>}</p>
+      </details>
+    ))}
+  </div>
+</section>
+
+<style>
+  section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+    gap: 1.875rem 3.75rem;
+    padding-block: var(--section);
+  }
+
+  h2 {
+    font-size: var(--h2-home);
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  details {
+    margin-bottom: 0.5rem;
+    border-radius: 1.5rem;
+    background: var(--warm);
+    transition: background 0.2s;
+  }
+
+  details[open] {
+    background: var(--yellow-soft);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  summary::after {
+    content: '';
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #c7c0b7;
+    transition:
+      transform 0.2s,
+      background 0.2s;
+  }
+
+  details[open] summary::after {
+    background: var(--ink);
+    transform: scale(1.6);
+  }
+
+  details p {
+    max-width: 62ch;
+    padding: 0 3.75rem 1.5rem 1.5rem;
+  }
+
+  @media (max-width: 860px) {
+    section {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    details p {
+      padding-right: 1.5rem;
+    }
+  }
+</style>

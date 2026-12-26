@@ -1,0 +1,70 @@
+/* Every colour, size and corner on the site. Change one here and it changes everywhere,
+   the dot maps and the 3D graph included. The one exception is public/share.png, which is a picture. */
+
+:root {
+  color-scheme: light;
+
+  /* Colours, and what each one is for */
+  --ink: #2b2622; /* text, walls, main buttons, dark panels. White on it is 15 to 1 */
+  --paper: #ffffff;
+  --yellow: #ffb800; /* what the player can see, XP, the step you're on. Never for words on white */
+  --yellow-mid: #ffcf52; /* the same light, further away */
+  --yellow-soft: #ffefc4; /* the unit you're on, hover on answers */
+  --orange: #ff5b1f; /* someone the server noticed. Fine for dots, too faint for words */
+  --red: #d2380a; /* orange that has to be read: rejected, wrong, failed */
+  --red-text: #a82a05;
+  --red-soft: #fff0ea;
+  --green: #1c7a4a; /* accepted, right, passed. Always next to the word */
+  --green-text: #125c36;
+  --green-soft: #e6f3ec;
+
+  /* Greys, all a little warm */
+  --text-2: #4d463f; /* intro paragraphs */
+  --muted: #6d665f; /* small print, 5.7 to 1 on white */
+  --edge: #8c857c; /* dotted outlines */
+  --line: #e2ded8; /* thin rules */
+  --dot: #d5d1cb; /* dots in the dark */
+  --pill: #e9e5df; /* tab bars, buttons that are off */
+  --hover: #f3f0ec;
+  --warm: #f7f5f2; /* quiet panels */
+
+  /* On dark panels: terminals, code, the leaderboard */
+  --on-dark: #f6efe6;
+  --on-dark-2: #d5cfc8;
+  --dark-2: #4a4138; /* a row or button on a dark panel */
+  --dark-line: #51473d;
+  --dark-green: #86e0ab;
+  --dark-orange: #ff9a6e;
+
+  /* Type */
+  --font: var(--font-host-grotesk), system-ui, sans-serif;
+  --mono: var(--font-sometype-mono), ui-monospace, monospace;
+  --text: 1.125rem; /* 18px */
+  --text-small: 0.9375rem; /* 15px */
+  --text-lead: 1.25rem; /* 20px */
+  --h1: clamp(2.375rem, 5vw, 4rem);
+  --h1-home: clamp(2.75rem, 6vw, 5.375rem);
+  --h2: clamp(1.5rem, 2.3vw, 1.875rem);
+  --h2-home: clamp(2.25rem, 4.8vw, 4.25rem);
+  --h3: 1.25rem;
+
+  /* Space and shape */
+  --page: 77.5rem; /* 1240px */
+  --column: 45.25rem; /* the reading column on lessons, 724px */
+  --gutter: clamp(1.125rem, 4vw, 3.5rem);
+  --section: clamp(3.75rem, 8vw, 7.5rem); /* above and below a home page section */
+  --radius: 1.625rem; /* panels, 26px */
+  --radius-small: 1.25rem; /* answers, small panels */
+  --pill-radius: 99px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (max-width: 860px) {
+  :root {
+    --text: 1.0625rem;
+    --text-lead: 1.125rem;
+    --radius: 1.375rem;
+  }
+}

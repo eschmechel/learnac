@@ -1,0 +1,109 @@
+---
+// One name on the leaderboard. Yellow dots are XP from questions and white ones are XP from labs, 10 XP a dot.
+interface Props {
+  place: number;
+  name: string;
+  questions: number;
+  labs: number;
+  you?: boolean;
+}
+const { place, name, questions, labs, you = false } = Astro.props;
+---
+<li class:list={{ you }}>
+  <span class="place">{place}</span>
+  <span class="name">{name}{you && <b>you</b>}</span>
+  <span class="dots" aria-hidden="true" style={`--questions: ${Math.round(questions / 10)}; --labs: ${Math.round(labs / 10)}`}><i></i><i></i></span>
+  <span class="total">{questions + labs} XP</span>
+</li>
+
+<style>
+  li {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 240px) minmax(0, 1fr) 90px;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 4rem;
+    padding-inline: 0.75rem;
+    border-top: 1px solid #4b443d;
+  }
+
+  .place {
+    color: var(--on-dark-2);
+    font-weight: 700;
+  }
+
+  .name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .total {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .dots {
+    --d: 16px;
+    display: flex;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .dots i {
+    flex: none;
+    height: var(--d);
+    background: radial-gradient(circle closest-side, var(--yellow) 0 80%, transparent 86%) 0 0 / var(--d) var(--d);
+  }
+
+  .dots i:first-child {
+    width: calc(var(--d) * var(--questions));
+  }
+
+  .dots i:last-child {
+    width: calc(var(--d) * var(--labs));
+    background-image: radial-gradient(circle closest-side, var(--paper) 0 80%, transparent 86%);
+  }
+
+  .you {
+    border-color: transparent;
+    border-radius: 18px;
+    background: var(--dark-2);
+  }
+
+  .you :is(.place, .name, .total) {
+    color: var(--yellow);
+  }
+
+  .you b {
+    margin-left: 0.375rem;
+    padding: 2px 10px;
+    border-radius: var(--pill-radius);
+    background: var(--yellow);
+    color: var(--ink);
+    font-size: 0.9375rem;
+  }
+
+  @media (max-width: 1100px) {
+    li {
+      grid-template-columns: 32px minmax(0, 190px) minmax(0, 1fr) 84px;
+    }
+
+    .dots {
+      --d: 12px;
+    }
+  }
+
+  @media (max-width: 860px) {
+    li {
+      grid-template-columns: 26px minmax(0, 1fr) auto;
+      gap: 0.25rem 0.625rem;
+      padding-block: 0.625rem;
+    }
+
+    .dots {
+      --d: 7.5px;
+      grid-area: 2 / 2 / 3 / 4;
+    }
+  }
+</style>

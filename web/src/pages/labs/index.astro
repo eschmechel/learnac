@@ -1,0 +1,142 @@
+---
+import Mark from '../../components/Mark.astro';
+import Base from '../../layouts/Base.astro';
+import { labHref, units } from '../../lib/course';
+import { labs as words } from '../../words/labs';
+import { sandboxRule } from '../../words/site';
+---
+<Base title="Labs" description={words.line}>
+  <section class="wrap top">
+    <div>
+      <h1>{words.heading}</h1>
+      <p class="lead">{words.line}</p>
+    </div>
+    <p class="rule">{sandboxRule} <a href="/policy/">The rules</a></p>
+  </section>
+
+  <div class="wrap">
+    {units.map((unit) => (
+      <section class="unit">
+        <h2>{unit.name}</h2>
+        <ol role="list">
+          {unit.chapters.map((chapter) => (
+            <li>
+              <a href={labHref(chapter)}>
+                <Mark size={38} />
+                <span class="name"><b>{chapter.lab.name}</b><small>{chapter.name}</small></span>
+                <span>{chapter.lab.minutes} min</span>
+                <span class="need">{chapter.lab.need}</span>
+                <span class="state">{chapter.lab.ready ? '' : 'Not ready yet'}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+    <div class="first">
+      <p>{words.first}</p>
+      <a class="btn btn-small" href="/get-ready/">Get your PC ready</a>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .top {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 1.5rem 3.125rem;
+    padding-block: clamp(1.5rem, 4vw, 3.5rem) clamp(1.75rem, 4vw, 3.125rem);
+  }
+
+  h1 {
+    margin-bottom: 1rem;
+    font-size: clamp(3.25rem, 8vw, 6.5rem);
+  }
+
+  .rule {
+    padding: 1.375rem 1.625rem;
+    border-radius: 1.375rem;
+    background: var(--warm);
+  }
+
+  .unit {
+    margin-bottom: 2.75rem;
+  }
+
+  h2 {
+    margin-bottom: 0.875rem;
+  }
+
+  li {
+    border-top: 1px solid var(--line);
+  }
+
+  li:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  li a {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1.7fr) 80px minmax(0, 1fr) minmax(0, 150px);
+    align-items: center;
+    gap: 0.375rem 1.25rem;
+    min-height: 5.125rem;
+    padding-block: 0.75rem;
+    font-size: 1.0625rem;
+    text-decoration: none;
+    transition: background 0.12s;
+  }
+
+  li a:hover {
+    background: var(--warm);
+  }
+
+  .name b {
+    display: block;
+    font-size: 1.3125rem;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .state {
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .first {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding: 1rem 1.375rem;
+    border-radius: 1.375rem;
+    background: var(--yellow-soft);
+  }
+
+  .first p {
+    flex: 1 1 260px;
+  }
+
+  @media (max-width: 860px) {
+    .top {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    li a {
+      grid-template-columns: 38px minmax(0, 1fr) auto;
+      padding-block: 0.875rem;
+    }
+
+    .need {
+      grid-area: 2 / 2 / 3 / 4;
+      color: var(--muted);
+    }
+
+    .state {
+      grid-column: 2 / 4;
+      text-align: left;
+    }
+  }
+</style>

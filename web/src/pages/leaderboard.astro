@@ -1,0 +1,90 @@
+---
+import Board from '../components/Board.astro';
+import BoardNote from '../components/BoardNote.astro';
+import Header from '../components/Header.astro';
+import Base from '../layouts/Base.astro';
+import { leaderboard as words } from '../words/leaderboard';
+---
+<Base title="Leaderboard" description={words.line}>
+  <div slot="header" class="dark"><Header /></div>
+  <div class="dark">
+    <div class="wrap">
+      <div class="top">
+        <h1>{words.heading}</h1>
+        <p>{words.line}</p>
+      </div>
+      <p class="sample">{words.sample}</p>
+      <BoardNote {...words.signedOut}><a class="btn btn-yellow" href="/signup/">Sign up with GitHub</a></BoardNote>
+      <Board />
+    </div>
+  </div>
+</Base>
+
+<style is:global>
+  .dark {
+    --header-hover: #443b33;
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .dark :focus-visible {
+    outline-color: var(--yellow);
+  }
+
+  .dark .site-header > .btn {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .dark .sheet {
+    --header-hover: var(--hover);
+  }
+
+  .dark .sheet :focus-visible {
+    outline-color: var(--ink);
+  }
+
+  .dark .xp::before {
+    box-shadow: none;
+  }
+
+  body:has(> main > .dark) {
+    --footer-gap: 0;
+  }
+</style>
+
+<style>
+  .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.375rem;
+    padding-block: clamp(1.625rem, 4vw, 3.75rem) clamp(3.125rem, 7vw, 6.25rem);
+  }
+
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 1.25rem 3.125rem;
+  }
+
+  h1 {
+    max-width: 12ch;
+    font-size: clamp(2.5rem, 7vw, 5.75rem);
+  }
+
+  .top p {
+    color: var(--on-dark-2);
+  }
+
+  .sample {
+    color: var(--yellow);
+    font-weight: 600;
+  }
+
+  @media (max-width: 860px) {
+    .top {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

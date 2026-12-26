@@ -1,0 +1,40 @@
+# Two questions a chapter, for "Find your level" and the quiz that skips a unit.
+# Each id is a chapter id from units.yaml.
+# WORDING (Elliott): stand-ins. Leave the right answers out, because this repo is public.
+
+- id: who-decides
+  questions:
+    - ask: Which of these should the server count for itself?
+      options: [The key they’re pressing, Where they’re aiming, How much ammo they have]
+    - ask: And out of these three?
+      options: [The jump button, Their health, Which way they’re looking]
+- id: check-every-request
+  questions:
+    - ask: A shop request asks for minus 3 potions. What’s wrong with it?
+      options: [There’s no item with that name, The amount is below zero, The player can’t afford it]
+    - ask: The same purchase arrives twice with the same number on it. What now?
+      options: [Charge them twice, Do it once and ignore the copy, Refuse both]
+- id: what-the-server-gives-away
+  questions:
+    - ask: Two players are behind walls, and their positions got sent anyway. Who can see them?
+      options: ['Nobody, the game doesn’t draw them', Anyone with a wallhack, Only the server]
+    - ask: What’s the surest way to stop that?
+      options: [Hide them better in the game, Don’t send them, Send them in a secret code]
+- id: line-of-sight
+  questions:
+    - ask: You step out from behind a wall and Bo comes into view. When should the server start sending Bo?
+      options: ['Always, to be safe', The moment nothing’s in the way, When Bo shoots]
+    - ask: The line from you to Cy clips the corner of a wall. What does the filter say?
+      options: [Send Cy, Hold Cy back, Send half of Cy]
+- id: what-normal-looks-like
+  questions:
+    - ask: One player hits 62% of their shots. What do you check first?
+      options: [How many shots that was, Whether anyone reported them, 'Nothing, ban them']
+    - ask: A new player hits 8% of their shots. The average is 25%. What does that tell you?
+      options: [They’re cheating badly, Compare them with other new players, Their mouse is broken]
+- id: hands-and-reactions
+  questions:
+    - ask: Two players both average 250 ms. How would you tell them apart?
+      options: [You can’t, Look at how spread out their times are, Ask them]
+    - ask: Which of these would a person find hardest to fake?
+      options: [A fast shot, The same delay every time, A slow shot]

@@ -1,0 +1,26 @@
+---
+// One dot per player, placed by how many of their shots hit. The players are made up.
+import { label, svg } from '../../lib/dots';
+import { seeded } from '../../lib/seeded';
+import Frame from './Frame.astro';
+
+const at = (percent: number) => 60 + percent * 8.6;
+const random = seeded(11);
+const piles: Record<number, number> = {};
+const players = Array.from({ length: 96 }, () => {
+  const hit = Math.round((25 + (random() + random() + random() - 1.5) * 13) / 2) * 2;
+  piles[hit] = (piles[hit] ?? 0) + 1;
+  return `<circle cx="${at(hit).toFixed(1)}" cy="${(274 - (piles[hit] - 1) * 14.5).toFixed(1)}" r="6.4"/>`;
+});
+const picture = svg(
+  720,
+  350,
+  `<g fill="var(--ink)">${players.join('')}</g><circle cx="${at(62)}" cy="270" r="13" fill="var(--orange)" stroke="var(--ink)" stroke-width="1.5"/>` +
+    label(at(62), 238, 'this one') +
+    [0, 20, 40, 60].map((percent) => label(at(percent), 322, `${percent}%`)).join('') +
+    '<path d="M50 292H670" stroke="#9a9187" stroke-width="2"/>' +
+    label(50, 34, 'Shots that hit, one dot per player', 'start'),
+  'Ninety-six dots pile up around 25%. One orange dot sits alone at 62%.',
+);
+---
+<Frame quiet><Fragment set:html={picture} /></Frame>

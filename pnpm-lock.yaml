@@ -37,8 +37,11 @@ importers:
       '@astrojs/sitemap':
         specifier: ^3.7.4
         version: 3.7.4
-      '@fontsource-variable/archivo':
-        specifier: ^5.3.1
+      '@fontsource-variable/host-grotesk':
+        specifier: ^5.2.0
+        version: 5.3.1
+      '@fontsource-variable/sometype-mono':
+        specifier: ^5.2.0
         version: 5.3.1
       astro:
         specifier: ^7.3.8
@@ -449,8 +452,11 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource-variable/archivo@5.3.1':
-    resolution: {integrity: sha512-kslyKExv7f1/M2puYDcNKh7cqWIBkkjKguP4cX2luuXuAW4Ogzz9DFvm6g8p92sozdTBUaxum0KNyrLvZt+DYg==}
+  '@fontsource-variable/host-grotesk@5.3.1':
+    resolution: {integrity: sha512-tIMo3xWZ8VIZTXdnD7RGBTb4AuiyGOeoyaMLAbPu1bH1hM4mH9HZTHRv3rvg6HsJ3TTHTpKqdKafV+tmN74GAg==}
+
+  '@fontsource-variable/sometype-mono@5.3.1':
+    resolution: {integrity: sha512-FUZD3n1Kc8t4C7NYu5hC3m3I2XcQCMeCztfOwoYkRqICB7ovBtoF23LkS3LTVSh7QRZe9UmQHwT+BWVIzOWwWQ==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2043,7 +2049,9 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@fontsource-variable/archivo@5.3.1': {}
+  '@fontsource-variable/host-grotesk@5.3.1': {}
+
+  '@fontsource-variable/sometype-mono@5.3.1': {}
 
   '@img/colour@1.1.0': {}
 

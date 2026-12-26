@@ -1,0 +1,131 @@
+---
+// Sign up and log in are the same page with other words. Both go to GitHub through the API.
+import { dotField, person, sight, svg, you, type Point, type Wall } from '../lib/dots';
+import Base from '../layouts/Base.astro';
+import { signUp } from '../words/pages';
+import { signIn } from '../words/site';
+
+interface Props {
+  kind: 'signUp' | 'logIn';
+}
+const words = signUp[Astro.props.kind];
+const [ask, answer, href] = words.other;
+
+const width = 760;
+const height = 900;
+const walls: Wall[] = [
+  [80, 90, 54, 216],
+  [80, 90, 180, 54],
+  [470, 250, 54, 216],
+  [180, 640, 198, 54],
+  [600, 700, 54, 126],
+];
+const player: Point = [330, 450];
+const others: Point[] = [[640, 160], [200, 780], [240, 210], [660, 560], [440, 790]];
+const map = sight(walls, width, height);
+const picture = svg(
+  width,
+  height,
+  dotField({ width, height, walls, player, step: 18, reach: 780 }) +
+    others.map((at) => person(at, map.sees(player, at), 18)).join('') +
+    you(player, 22),
+  '',
+  'xMidYMid slice',
+);
+---
+<Base title={words.heading} description={words.line} header={false} footer={false}>
+  <div class="split">
+    <div class="words">
+      <a class="brand" href="/">learnac</a>
+      <div>
+        <h1>{words.heading}</h1>
+        <p class="lead">{words.line}</p>
+        <a class="btn btn-wide" href={signIn ? '/api/auth/login' : undefined} role="link" aria-disabled={signIn ? undefined : 'true'}>
+          <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38l-.01-1.49c-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0"/></svg>
+          {words.button}
+        </a>
+        {!signIn && <p class="not-yet">{signUp.notLive}</p>}
+        <p class="muted">{signUp.small}</p>
+        <p>{ask} <a href={href}>{answer}</a></p>
+      </div>
+      <a class="link" href="/" id="go-back">{signUp.back}</a>
+    </div>
+    <div class="map" set:html={picture} />
+  </div>
+</Base>
+
+<script>
+  // Back to the page they came from, if it was one of ours.
+  const link = document.querySelector<HTMLAnchorElement>('#go-back');
+  if (link && document.referrer.startsWith(location.origin) && !/\/(signup|login)\/$/.test(document.referrer)) {
+    link.href = document.referrer;
+  }
+</script>
+
+<style>
+  .split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-height: 100svh;
+  }
+
+  .words {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    justify-items: start;
+    gap: 1.25rem;
+    padding: 1rem var(--gutter) 1.5rem;
+  }
+
+  .words > div {
+    align-self: center;
+    display: grid;
+    gap: 1.125rem;
+    width: 100%;
+    max-width: 440px;
+  }
+
+  h1 {
+    font-size: clamp(2.75rem, 5.4vw, 4.75rem);
+  }
+
+  .map {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .map :global(svg) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+  }
+
+  @media (max-width: 860px) {
+    .split {
+      grid-template-rows: 260px auto;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .map {
+      order: -1;
+    }
+
+    .words {
+      grid-template-rows: auto;
+      gap: 0.5rem;
+      padding-top: 1.25rem;
+    }
+
+    .brand {
+      position: absolute;
+      top: 0.625rem;
+      left: 1.125rem;
+      z-index: 1;
+      padding: 0 0.875rem;
+      border-radius: var(--pill-radius);
+      background: var(--paper);
+    }
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+// The pale orange box that helps when something's wrong with the setup.
+interface Props {
+  heading: string;
+}
+---
+<div class="trouble">
+  <h3>{Astro.props.heading}</h3>
+  <slot />
+</div>
+
+<style>
+  .trouble {
+    display: grid;
+    gap: 0.625rem;
+    width: 100%;
+    padding: 1.25rem 1.5rem;
+    border-radius: 1.375rem;
+    background: var(--red-soft);
+  }
+
+  .trouble :global(ol) {
+    counter-reset: fix;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .trouble :global(ol li) {
+    counter-increment: fix;
+    position: relative;
+    padding-left: 1.75rem;
+  }
+
+  .trouble :global(ol li::before) {
+    content: counter(fix);
+    position: absolute;
+    left: 0;
+    color: var(--red-text);
+    font-weight: 800;
+  }
+
+  .trouble :global(dt) {
+    font-weight: 700;
+  }
+
+  .trouble :global(dd) {
+    margin-bottom: 0.5rem;
+  }
+</style>

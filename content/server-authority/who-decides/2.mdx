@@ -1,0 +1,21 @@
+---
+title: What a game tells the server
+draft: true
+question:
+  ask: Which line should the server count for itself?
+  options: [The key they’re pressing, Where they’re aiming, How much ammo they have]
+---
+
+{/* WORDING (Elliott): stand-in words. Delete `draft: true` above once they’re yours. */}
+
+Many times a second, every player’s game sends a message like this one. Some of it is a choice only the player can make. Some of it is a claim.
+
+<Message
+  title="From the player’s game"
+  lines={[
+    ['key held', 'forward'],
+    ['aim', '82°'],
+    ['ammo', '999'],
+    ['hit', 'Ada, 500'],
+  ]}
+/>
