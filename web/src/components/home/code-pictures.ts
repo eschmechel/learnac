@@ -31,10 +31,10 @@ const shop =
   `<path d="M24 96H376" stroke="var(--line)" stroke-width="2"/>` +
   rows
     .map(([name, cost], i) =>
-      part(i, `<g class="answer">${coins(112, 124 + i * 44, cost, 4)}</g>`) + words(24, 130 + i * 44, name),
+      part(i, `<g class="answer">${coins(112, 124 + i * 40, cost, 4)}</g>`) + words(24, 130 + i * 40, name),
     )
     .join('') +
-  words(24, 246, 'one dot is 50 coins');
+  `<text x="24" y="247" font-size="14" fill="var(--text-2)">one dot is 50 coins</text>`;
 
 // ---------- Fog of war: who the server sends
 const light = `<defs><radialGradient id="code-light" gradientUnits="userSpaceOnUse" cx="70" cy="150" r="330"><stop offset="0" stop-color="var(--yellow)" stop-opacity=".95"/><stop offset=".5" stop-color="var(--yellow)" stop-opacity=".6"/><stop offset="1" stop-color="var(--yellow)" stop-opacity=".12"/></radialGradient></defs><path d="M-200 -200H833.6L190 95V215L642.3 460H-200Z" fill="url(#code-light)"/><rect x="190" y="95" width="24" height="120" rx="5" fill="var(--ink)"/>`;

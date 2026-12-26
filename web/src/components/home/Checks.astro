@@ -72,6 +72,7 @@ import { picture } from './checks-stack';
     position: sticky;
     top: 6vh;
     display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     align-self: start;
     place-items: center;
     height: 88vh;
@@ -165,7 +166,10 @@ import { picture } from './checks-stack';
       background: var(--paper);
     }
 
+    /* On the right, clear of the layer names. */
     .picture .pause {
+      right: 0;
+      left: auto;
       bottom: 0.5rem;
       padding-inline: 0.875rem;
     }
