@@ -27,12 +27,13 @@ export function whenSeen(element: Element, tell: (seen: boolean) => void, thresh
   new IntersectionObserver((entries) => tell(entries.at(-1)!.isIntersecting), { threshold }).observe(element);
 }
 
-/** Calls `frame` while the element is on screen. `seconds` is the time since the last frame, never more than 1/20. */
+/** Calls `frame` while the element is on screen. `seconds` is the time since the last frame, from 0 to 1/20. */
 export function loop(element: Element, frame: (seconds: number, now: number) => void) {
   let id = 0;
   let last = 0;
   const tick = (now: number) => {
-    frame(Math.min(0.05, (now - last) / 1000), now);
+    // The first frame can carry a time from just before we asked for it, so never let it run backwards.
+    frame(Math.max(0, Math.min(0.05, (now - last) / 1000)), now);
     last = now;
     id = requestAnimationFrame(tick);
   };

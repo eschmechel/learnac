@@ -3,7 +3,11 @@ import { svg } from '../../lib/dots';
 
 const width = 400;
 const height = 260;
-const grid = `<path d="${Array.from({ length: 19 }, (_, i) => `M${(i + 1) * 20} 0V${height}`).join('')}${Array.from({ length: 12 }, (_, i) => `M0 ${(i + 1) * 20}H${width}`).join('')}" stroke="#f1ede8"/>`;
+// The panel can be taller or wider than the picture, so the squares and the light carry on past its edges.
+const spare = 200;
+const lines = (length: number, line: (at: number) => string) =>
+  Array.from({ length: (length + 2 * spare) / 20 }, (_, i) => line(i * 20 - spare)).join('');
+const grid = `<path d="${lines(width, (x) => `M${x} ${-spare}V${height + spare}`)}${lines(height, (y) => `M${-spare} ${y}H${width + spare}`)}" stroke="#f1ede8"/>`;
 const words = (x: number, y: number, text: string, anchor = 'start') =>
   `<text x="${x}" y="${y}" text-anchor="${anchor}" font-weight="600" font-size="17" fill="var(--ink)">${text}</text>`;
 const part = (n: number, body: string) => `<g class="case" data-case="${n}">${body}</g>`;
@@ -33,7 +37,7 @@ const shop =
   words(24, 246, 'one dot is 50 coins');
 
 // ---------- Fog of war: who the server sends
-const light = `<defs><radialGradient id="code-light" gradientUnits="userSpaceOnUse" cx="70" cy="150" r="330"><stop offset="0" stop-color="var(--yellow)" stop-opacity=".95"/><stop offset=".5" stop-color="var(--yellow)" stop-opacity=".6"/><stop offset="1" stop-color="var(--yellow)" stop-opacity=".12"/></radialGradient></defs><path d="M0 0H397.2L190 95V215L273 260H0Z" fill="url(#code-light)"/><rect x="190" y="95" width="24" height="120" rx="5" fill="var(--ink)"/>`;
+const light = `<defs><radialGradient id="code-light" gradientUnits="userSpaceOnUse" cx="70" cy="150" r="330"><stop offset="0" stop-color="var(--yellow)" stop-opacity=".95"/><stop offset=".5" stop-color="var(--yellow)" stop-opacity=".6"/><stop offset="1" stop-color="var(--yellow)" stop-opacity=".12"/></radialGradient></defs><path d="M-200 -200H833.6L190 95V215L642.3 460H-200Z" fill="url(#code-light)"/><rect x="190" y="95" width="24" height="120" rx="5" fill="var(--ink)"/>`;
 const players: [name: string, x: number, y: number, seen: boolean][] = [
   ['Ada', 250, 40, true],
   ['Bo', 320, 136, false],
@@ -92,7 +96,7 @@ const telemetry =
   `<g fill="none" stroke="var(--ink)" stroke-width="3"><circle cx="330" cy="58" r="22"/><path d="M330 26V46M330 70V90M298 58H318M342 58H362"/></g><circle cx="50" cy="206" r="7" fill="var(--ink)"/>` +
   words(50, 238, 'start of the turn');
 
-const draw = (body: string) => svg(width, height, body, '', 'xMidYMid slice');
+const draw = (body: string) => svg(width, height, body);
 
 /** By unit id, the same ids as content/units.yaml. */
 export const pictures: Record<string, string> = {

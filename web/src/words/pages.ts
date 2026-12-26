@@ -10,7 +10,7 @@ export const course = {
     heading: 'What you’ll need',
     lessons: ['For lessons', 'Any phone or computer. No account.'],
     labs: ['For labs', 'A PC with Go and the learnac tool. Both are free.'],
-    coding: ['Coding', 'Enough to change a short function. How much is yours to decide.'],
+    coding: ['Coding', 'Enough to change a short function.'],
   },
   later: 'Coming after launch',
 };
